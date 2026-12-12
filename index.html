@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0d0d0f">
   <link rel="apple-touch-icon" href="./icon.png">
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Control de Inventario — Fin de Semana</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,7 +48,6 @@
       color: #f3f4f6;
       overscroll-behavior-y: none;
     }
-    /* Estilo sutil para scrollbar */
     ::-webkit-scrollbar {
       width: 5px;
       height: 5px;
@@ -80,7 +79,6 @@
   <!-- Encabezado Fijo Superior -->
   <header class="sticky top-0 z-30 bg-obsidian-950/95 backdrop-blur-md border-b border-obsidian-800 shadow-lg">
     <div class="max-w-3xl mx-auto px-3 pt-3 pb-2">
-      <!-- Fila título y botón colapsar datos del turno -->
       <div class="flex items-center justify-between gap-2 mb-2">
         <div class="flex items-center gap-2">
           <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-md shadow-amber-500/20">
@@ -91,19 +89,19 @@
           </div>
           <div>
             <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">Control de Inventario</h1>
-            <p id="header-summary" class="text-[11px] text-amber-400/90 font-medium truncate max-w-[190px] sm:max-w-xs">Turno sin completar</p>
+            <p id="header-summary" class="text-[11px] text-amber-400/90 font-medium truncate max-w-[190px] sm:max-w-xs">Turno activo</p>
           </div>
         </div>
         <button id="toggle-turno-btn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-obsidian-850 border border-obsidian-700 text-xs font-medium text-gray-200 hover:border-amber-500/50 transition">
           <span>Datos Turno</span>
-          <svg id="toggle-turno-icon" class="w-3.5 h-3.5 text-amber-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <svg id="toggle-turno-icon" class="w-3.5 h-3.5 text-amber-400 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
           </svg>
         </button>
       </div>
 
-      <!-- Bloque Colapsable: Fecha y Nombres -->
-      <div id="turno-panel" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2.5 pt-1">
+      <!-- Bloque Colapsable (oculto por defecto para ver los campos al instante) -->
+      <div id="turno-panel" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2.5 pt-1">
         <div>
           <label for="input-fecha" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">Fecha</label>
           <input id="input-fecha" type="date" class="w-full rounded-xl bg-obsidian-900 border border-obsidian-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500 transition" />
@@ -126,23 +124,15 @@
 
   <!-- Contenido Principal -->
   <main id="main-content" class="flex-1 w-full max-w-3xl mx-auto px-3 pt-4 pb-10 transition-all duration-200">
-    <!-- Vista Apertura -->
     <section id="view-apertura" class="tab-view space-y-5"></section>
-
-    <!-- Vista Movimientos -->
     <section id="view-movimientos" class="tab-view hidden space-y-5"></section>
-
-    <!-- Vista Cierre -->
     <section id="view-cierre" class="tab-view hidden space-y-5"></section>
-
-    <!-- Vista Diferencias -->
     <section id="view-diferencias" class="tab-view hidden space-y-5"></section>
   </main>
 
   <!-- Teclado de Calculadora Fijo en la Parte Inferior -->
   <div id="calc-keyboard" class="fixed bottom-0 left-0 right-0 z-40 transform translate-y-full transition-transform duration-200 ease-out bg-obsidian-900/98 backdrop-blur-xl border-t-2 border-amber-500/40 shadow-[0_-10px_40px_rgba(0,0,0,0.75)]">
     <div class="max-w-xl mx-auto px-2.5 pt-2 pb-3">
-      <!-- Barra superior del teclado: campo activo, fórmula, total y cerrar -->
       <div class="flex items-center justify-between gap-2 bg-obsidian-950 rounded-xl border border-obsidian-700 px-3 py-2 mb-2">
         <div class="min-w-0 flex-1">
           <div id="calc-field-label" class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 truncate">Campo</div>
@@ -158,7 +148,6 @@
         </button>
       </div>
 
-      <!-- Botones de navegación Anterior / Siguiente -->
       <div class="grid grid-cols-2 gap-2 mb-2">
         <button type="button" data-calc="prev" class="calc-key py-2.5 rounded-xl bg-obsidian-800 border border-obsidian-700 text-gray-200 font-semibold text-sm flex items-center justify-center gap-1.5 hover:bg-obsidian-700">
           <span>← Anterior</span>
@@ -168,7 +157,6 @@
         </button>
       </div>
 
-      <!-- Grilla de teclas numéricas y operadores -->
       <div class="grid grid-cols-4 gap-2">
         <button type="button" data-calc="7" class="calc-key h-12 sm:h-13 rounded-xl bg-obsidian-800 border border-obsidian-700 text-white text-xl font-bold">7</button>
         <button type="button" data-calc="8" class="calc-key h-12 sm:h-13 rounded-xl bg-obsidian-800 border border-obsidian-700 text-white text-xl font-bold">8</button>
@@ -192,7 +180,7 @@
     </div>
   </div>
 
-  <!-- Modal de Confirmación Personalizado -->
+  <!-- Modal de Confirmación -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm rounded-2xl bg-obsidian-900 border border-obsidian-700 p-5 shadow-2xl">
       <h3 id="modal-title" class="text-base font-bold text-white mb-2">Confirmar acción</h3>
@@ -204,7 +192,7 @@
     </div>
   </div>
 
-  <!-- Toast de Notificación -->
+  <!-- Toast -->
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
     <div id="toast-inner" class="px-4 py-2.5 rounded-xl bg-obsidian-800 border border-amber-500/50 text-sm font-semibold text-white shadow-xl flex items-center gap-2 whitespace-nowrap">
       <span class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -212,16 +200,12 @@
     </div>
   </div>
 
-  <!-- Input oculto para importar JSON -->
   <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
 
   <script>
-    (function () {
+    function initApp() {
       'use strict';
 
-      // =========================================================================
-      // 1. DEFINICIÓN EXACTA DE SECCIONES Y CAMPOS (ORDEN DE LA PLANILLA)
-      // =========================================================================
       const STORAGE_KEY = 'inventario_relojeria_v1';
 
       const VITRINAS = [
@@ -281,9 +265,6 @@
         { id: 'correas', label: 'CORREAS', group: 'correas' },
       ];
 
-      // =========================================================================
-      // 2. ESTADO INICIAL COMPLETAMENTE VACÍO
-      // =========================================================================
       function createEmptyPhase() {
         const vitrinas = {};
         VITRINAS.forEach(v => { vitrinas[v.id] = { expr: '', obs: '' }; });
@@ -321,7 +302,7 @@
       let state = loadState();
       let activeTab = 'apertura';
       let showOnlyDiffs = false;
-      let activeField = null; // { key, label, getter, setter, tab }
+      let activeField = null;
       let modalCallback = null;
       let toastTimer = null;
 
@@ -396,23 +377,14 @@
         }
       }
 
-      // =========================================================================
-      // 3. EVALUADOR SEGURO DE EXPRESIONES (+ Y -)
-      // =========================================================================
       function evaluateExpression(expr) {
         if (!expr || typeof expr !== 'string') return null;
-        // Limpiar cualquier carácter no permitido
         const cleaned = expr.replace(/[^0-9+\-]/g, '');
         if (!cleaned) return null;
-
-        // Ignorar operadores sueltos al final para cálculo parcial en tiempo real
         const trimmed = cleaned.replace(/[+\-]+$/, '');
         if (!trimmed) return 0;
-
-        // Parseo seguro de términos con signo
         const tokens = trimmed.match(/[+\-]?\d+/g);
         if (!tokens) return 0;
-
         let total = 0;
         for (let i = 0; i < tokens.length; i++) {
           const val = parseInt(tokens[i], 10);
@@ -439,9 +411,6 @@
           .replace(/"/g, '&quot;');
       }
 
-      // =========================================================================
-      // 4. UTILIDADES UI (TOAST, MODAL, HEADER)
-      // =========================================================================
       function showToast(msg) {
         const toast = document.getElementById('toast');
         const text = document.getElementById('toast-text');
@@ -476,18 +445,14 @@
         const parts = [];
         if (state.fecha) parts.push(state.fecha);
         if (state.nombres.trim()) parts.push(state.nombres.trim());
-        el.textContent = parts.length ? parts.join(' · ') : 'Turno sin completar';
+        el.textContent = parts.length ? parts.join(' · ') : 'Turno activo';
       }
 
-      // =========================================================================
-      // 5. RENDERIZADO DE APERTURA Y CIERRE
-      // =========================================================================
       function renderPhase(phase) {
         const container = document.getElementById(`view-${phase}`);
         const data = state[phase];
         const isCierre = phase === 'cierre';
 
-        // Calcular totales de vitrinas
         let totalRelojes = 0;
         let totalCorreas = 0;
         VITRINAS.forEach(v => {
@@ -498,7 +463,6 @@
 
         let html = '';
 
-        // Banner superior opcional en Cierre para copiar desde Apertura
         if (isCierre) {
           html += `
             <div class="flex items-center justify-between gap-2 bg-obsidian-900 border border-obsidian-800 rounded-2xl p-3">
@@ -512,7 +476,6 @@
           `;
         }
 
-        // SECCIÓN A: VITRINAS
         html += `
           <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden shadow-lg">
             <div class="px-4 py-3 bg-obsidian-850 border-b border-obsidian-800 flex items-center justify-between">
@@ -522,7 +485,6 @@
               </div>
               <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 text-[11px] font-bold uppercase">${phase}</span>
             </div>
-
             <div class="divide-y divide-obsidian-800/80">
         `;
 
@@ -533,7 +495,6 @@
           const fieldKey = `${phase}.vitrinas.${v.id}`;
           const isCorrea = v.type === 'correas';
 
-          // Referencia de apertura si estamos en cierre
           let refHtml = '';
           if (isCierre) {
             const apExpr = state.apertura.vitrinas[v.id].expr;
@@ -554,9 +515,7 @@
                     ${refHtml}
                   </div>
                 </div>
-
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <!-- Campo Calculadora -->
                   <button type="button"
                     data-calc-field="${fieldKey}"
                     data-calc-label="${escapeHtml(v.label)} (${escapeHtml(v.tag)}) — ${phase.toUpperCase()}"
@@ -567,8 +526,6 @@
                       : `<span class="text-xs text-gray-600 font-medium">0</span>`
                     }
                   </button>
-
-                  <!-- Botón Observación -->
                   <button type="button" data-obs-toggle="${phase}_${v.id}" aria-label="Observación"
                     class="p-2.5 rounded-xl border transition ${hasObs ? 'bg-amber-500/15 border-amber-500/40 text-amber-400' : 'bg-obsidian-950 border-obsidian-700 text-gray-500 hover:text-gray-300'}">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -577,8 +534,6 @@
                   </button>
                 </div>
               </div>
-
-              <!-- Input Observación Opcional -->
               <div id="obs-wrap-${phase}_${v.id}" class="mt-2 ${hasObs ? '' : 'hidden'}">
                 <input type="text" data-obs-input="${phase}|${v.id}" value="${escapeHtml(item.obs)}" placeholder="Observación opcional..."
                   class="w-full rounded-xl bg-obsidian-950 border border-obsidian-700 px-3 py-1.5 text-xs text-gray-200 placeholder-gray-600 focus:outline-none focus:border-amber-500" />
@@ -587,7 +542,6 @@
           `;
         });
 
-        // Totales Vitrinas
         html += `
             </div>
             <div class="grid grid-cols-2 gap-2 p-3 bg-obsidian-950/90 border-t border-obsidian-800">
@@ -603,14 +557,11 @@
           </div>
         `;
 
-        // SECCIÓN B: STOCK INSUMOS
         html += `
           <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden shadow-lg">
             <div class="px-4 py-3 bg-obsidian-850 border-b border-obsidian-800">
               <h2 class="text-sm font-bold text-white uppercase tracking-wide">B. Stock Insumos</h2>
             </div>
-
-            <!-- Cabecera 3 columnas -->
             <div class="grid grid-cols-12 gap-1.5 px-3 py-2 bg-obsidian-950/60 border-b border-obsidian-800 text-[10px] font-bold uppercase tracking-wider text-amber-400">
               <div class="col-span-4">Ítem</div>
               <div class="col-span-8 grid grid-cols-3 gap-1.5 text-center">
@@ -619,7 +570,6 @@
                 <div>CERTINA</div>
               </div>
             </div>
-
             <div class="divide-y divide-obsidian-800/80">
         `;
 
@@ -654,7 +604,6 @@
           html += `</div></div>`;
         });
 
-        // Insumos Generales (1 solo campo por fila)
         html += `
             </div>
             <div class="px-3 py-2 bg-obsidian-950/60 border-y border-obsidian-800 text-[10px] font-bold uppercase tracking-wider text-gray-400">
@@ -689,13 +638,11 @@
 
         html += `</div></div>`;
 
-        // SECCIÓN C: STOCK REGALOS
         html += `
           <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden shadow-lg">
             <div class="px-4 py-3 bg-obsidian-850 border-b border-obsidian-800">
               <h2 class="text-sm font-bold text-white uppercase tracking-wide">C. Stock Regalos</h2>
             </div>
-
             <div class="grid grid-cols-12 gap-1.5 px-3 py-2 bg-obsidian-950/60 border-b border-obsidian-800 text-[10px] font-bold uppercase tracking-wider text-amber-400">
               <div class="col-span-4">Regalo</div>
               <div class="col-span-8 grid grid-cols-3 gap-1.5 text-center">
@@ -704,7 +651,6 @@
                 <div>CERTINA</div>
               </div>
             </div>
-
             <div class="divide-y divide-obsidian-800/80">
         `;
 
@@ -743,7 +689,6 @@
 
         container.innerHTML = html;
 
-        // Bind evento Copiar Apertura a Cierre
         if (isCierre) {
           const btnCopy = document.getElementById('btn-copy-apertura');
           if (btnCopy) {
@@ -763,15 +708,11 @@
         }
       }
 
-      // =========================================================================
-      // 6. RENDERIZADO DE MOVIMIENTOS
-      // =========================================================================
       function renderMovimientos() {
         const container = document.getElementById('view-movimientos');
         const mov = state.movimientos;
 
         let html = `
-          <!-- Ventas Unidades -->
           <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden shadow-lg">
             <div class="px-4 py-3 bg-obsidian-850 border-b border-obsidian-800">
               <h2 class="text-sm font-bold text-white uppercase tracking-wide">Ventas Unidades</h2>
@@ -803,7 +744,6 @@
 
         html += `</div></div>`;
 
-        // Helper para Devoluciones y Cambios
         const renderTradeList = (typeKey, title, btnLabel) => {
           const list = mov[typeKey];
           let block = `
@@ -865,7 +805,6 @@
         html += renderTradeList('devoluciones', 'Devoluciones', '+ Agregar Devolución');
         html += renderTradeList('cambios', 'Cambios', '+ Agregar Cambio');
 
-        // Productos Recepcionados
         html += `
           <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden shadow-lg">
             <div class="px-4 py-3 bg-obsidian-850 border-b border-obsidian-800 flex items-center justify-between gap-2">
@@ -908,7 +847,6 @@
         }
         html += `</div></div>`;
 
-        // Recordatorios
         html += `
           <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden shadow-lg">
             <div class="px-4 py-3 bg-obsidian-850 border-b border-obsidian-800">
@@ -923,9 +861,6 @@
         container.innerHTML = html;
       }
 
-      // =========================================================================
-      // 7. RENDERIZADO DE DIFERENCIAS Y REPORTE DE TEXTO
-      // =========================================================================
       function formatDiffBadge(diff) {
         if (diff > 0) return `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 font-bold text-xs">+${diff}</span>`;
         if (diff < 0) return `<span class="px-2 py-0.5 rounded-lg bg-red-500/15 text-red-400 font-bold text-xs">${diff}</span>`;
@@ -960,113 +895,716 @@
 
       function generateTextReport() {
         const t = computeTotals();
-        const lines = [];
-        lines.push('📋 *CONTROL DE INVENTARIO*');
-        if (state.fecha) lines.push(`📅 Fecha: ${state.fecha}`);
-        if (state.nombres.trim()) lines.push(`👤 Nombres: ${state.nombres.trim()}`);
-        lines.push('');
+        const sections = [];
 
-        lines.push('⏱️ *RESUMEN GENERAL*');
-        lines.push(`• Relojes: Ap ${t.apRelojes} | Ci ${t.ciRelojes} | Dif ${t.diffRelojes >= 0 ? '+' + t.diffRelojes : t.diffRelojes}`);
-        lines.push(`• Correas: Ap ${t.apCorreas} | Ci ${t.ciCorreas} | Dif ${t.diffCorreas >= 0 ? '+' + t.diffCorreas : t.diffCorreas}`);
-        lines.push(`• Ventas Unidades: Relojes ${t.ventasRelojes} (T:${t.vTissot} M:${t.vMido} C:${t.vCertina}) | Correas ${t.ventasCorreas}`);
-        lines.push('');
+        // 1. Resumen General (solo lo que sea distinto de 0)
+        const resumenLines = [];
+        if (t.apRelojes !== 0 || t.ciRelojes !== 0) {
+          const difStr = t.diffRelojes !== 0 ? ` | Dif ${t.diffRelojes > 0 ? '+' + t.diffRelojes : t.diffRelojes}` : '';
+          resumenLines.push(`• Relojes: Ap ${t.apRelojes} | Ci ${t.ciRelojes}${difStr}`);
+        }
+        if (t.apCorreas !== 0 || t.ciCorreas !== 0) {
+          const difStr = t.diffCorreas !== 0 ? ` | Dif ${t.diffCorreas > 0 ? '+' + t.diffCorreas : t.diffCorreas}` : '';
+          resumenLines.push(`• Correas: Ap ${t.apCorreas} | Ci ${t.ciCorreas}${difStr}`);
+        }
+        if (t.ventasRelojes !== 0 || t.ventasCorreas !== 0) {
+          const ventasParts = [];
+          if (t.ventasRelojes !== 0) {
+            const detail = [];
+            if (t.vTissot !== 0) detail.push(`T:${t.vTissot}`);
+            if (t.vMido !== 0) detail.push(`M:${t.vMido}`);
+            if (t.vCertina !== 0) detail.push(`C:${t.vCertina}`);
+            ventasParts.push(`Relojes ${t.ventasRelojes} (${detail.join(' ')})`);
+          }
+          if (t.ventasCorreas !== 0) {
+            ventasParts.push(`Correas ${t.ventasCorreas}`);
+          }
+          resumenLines.push(`• Ventas Unidades: ${ventasParts.join(' | ')}`);
+        }
+        if (resumenLines.length) {
+          sections.push(['⏱️ *RESUMEN GENERAL*', ...resumenLines].join('\n'));
+        }
 
-        // Vitrinas
-        lines.push('⌚ *VITRINAS (APERTURA / CIERRE)*');
+        // 2. Vitrinas (solo con valores distintos de 0 u observaciones)
+        const vitLines = [];
         VITRINAS.forEach(v => {
           const apObj = state.apertura.vitrinas[v.id];
           const ciObj = state.cierre.vitrinas[v.id];
-          if (!hasValue(apObj.expr) && !hasValue(ciObj.expr) && !apObj.obs && !ciObj.obs) return;
           const apVal = getNumericValue(apObj.expr);
           const ciVal = getNumericValue(ciObj.expr);
-          const apStr = hasValue(apObj.expr) ? (/[+\-]/.test(apObj.expr) ? `${apObj.expr}=${apVal}` : `${apVal}`) : '-';
-          const ciStr = hasValue(ciObj.expr) ? (/[+\-]/.test(ciObj.expr) ? `${ciObj.expr}=${ciVal}` : `${ciVal}`) : '-';
+          const obsAp = apObj.obs ? apObj.obs.trim() : '';
+          const obsCi = ciObj.obs ? ciObj.obs.trim() : '';
+          if (apVal === 0 && ciVal === 0 && !obsAp && !obsCi) return;
+
+          const parts = [];
+          if (apVal !== 0) {
+            parts.push(`Ap ${/[+\-]/.test(apObj.expr) ? `${apObj.expr}=${apVal}` : apVal}`);
+          }
+          if (ciVal !== 0) {
+            parts.push(`Ci ${/[+\-]/.test(ciObj.expr) ? `${ciObj.expr}=${ciVal}` : ciVal}`);
+          }
           const dif = ciVal - apVal;
           const difStr = dif !== 0 ? ` [Dif: ${dif > 0 ? '+' + dif : dif}]` : '';
-          lines.push(`- ${v.label} (${v.tag}): Ap ${apStr} | Ci ${ciStr}${difStr}`);
-          if (apObj.obs) lines.push(`   Obs Ap: ${apObj.obs}`);
-          if (ciObj.obs) lines.push(`   Obs Ci: ${ciObj.obs}`);
+          vitLines.push(`- ${v.label} (${v.tag}): ${parts.join(' | ')}${difStr}`);
+          if (obsAp) vitLines.push(`   Obs Ap: ${obsAp}`);
+          if (obsCi) vitLines.push(`   Obs Ci: ${obsCi}`);
         });
-        lines.push('');
+        if (vitLines.length) {
+          sections.push(['⌚ *VITRINAS*', ...vitLines].join('\n'));
+        }
 
-        // Movimientos
+        // 3. Movimientos (solo registros con información real)
         const mov = state.movimientos;
-        if (mov.devoluciones.length > 0) {
-          lines.push('↩️ *DEVOLUCIONES*');
-          mov.devoluciones.forEach((d, i) => {
-            lines.push(`${i + 1}. Boleta: ${d.boleta || '-'} | Entra: ${d.refEntra || '-'} ($${d.precioEntra || '-'}, u:${d.unidadEntra || '-'}) | Sale: ${d.refSale || '-'}`);
+        const formatTradeItems = (list) => {
+          const out = [];
+          list.forEach((item, i) => {
+            const p = [];
+            if (item.boleta && item.boleta.trim()) p.push(`Boleta: ${item.boleta.trim()}`);
+            if (item.refEntra && item.refEntra.trim()) p.push(`Entra: ${item.refEntra.trim()}`);
+            if (item.precioEntra && item.precioEntra.trim()) p.push(`$${item.precioEntra.trim()}`);
+            if (item.unidadEntra && item.unidadEntra.trim()) p.push(`u:${item.unidadEntra.trim()}`);
+            if (item.refSale && item.refSale.trim()) p.push(`Sale: ${item.refSale.trim()}`);
+            if (p.length) out.push(`${out.length + 1}. ${p.join(' | ')}`);
           });
-          lines.push('');
-        }
-        if (mov.cambios.length > 0) {
-          lines.push('🔄 *CAMBIOS*');
-          mov.cambios.forEach((c, i) => {
-            lines.push(`${i + 1}. Boleta: ${c.boleta || '-'} | Entra: ${c.refEntra || '-'} ($${c.precioEntra || '-'}, u:${c.unidadEntra || '-'}) | Sale: ${c.refSale || '-'}`);
-          });
-          lines.push('');
-        }
-        if (mov.recepciones.length > 0) {
-          lines.push('📦 *RECEPCIONES*');
-          mov.recepciones.forEach((r, i) => {
-            lines.push(`${i + 1}. Guía: ${r.guia || '-'} | Entra: ${r.entra || '-'} | Fecha: ${r.fecha || '-'} | Total: ${r.total || '-'}`);
-          });
-          lines.push('');
-        }
+          return out;
+        };
 
-        // Insumos con datos
+        const devLines = formatTradeItems(mov.devoluciones);
+        if (devLines.length) sections.push(['↩️ *DEVOLUCIONES*', ...devLines].join('\n'));
+
+        const camLines = formatTradeItems(mov.cambios);
+        if (camLines.length) sections.push(['🔄 *CAMBIOS*', ...camLines].join('\n'));
+
+        const recLines = [];
+        mov.recepciones.forEach((r) => {
+          const p = [];
+          if (r.guia && r.guia.trim()) p.push(`Guía: ${r.guia.trim()}`);
+          if (r.entra && r.entra.trim()) p.push(`Entra: ${r.entra.trim()}`);
+          if (r.total && r.total.trim()) p.push(`Total: ${r.total.trim()}`);
+          if (p.length) recLines.push(`${recLines.length + 1}. ${p.join(' | ')}`);
+        });
+        if (recLines.length) sections.push(['📦 *RECEPCIONES*', ...recLines].join('\n'));
+
+        // 4. Stock Insumos (solo distinto de 0)
         const insLines = [];
         INSUMOS_BRANDED.forEach(item => {
           BRANDS.forEach(b => {
             const k = `${item.id}_${b.id}`;
-            if (hasValue(state.apertura.insumos[k]) || hasValue(state.cierre.insumos[k])) {
-              const ap = getNumericValue(state.apertura.insumos[k]);
-              const ci = getNumericValue(state.cierre.insumos[k]);
-              insLines.push(`- ${item.label} (${b.label}): Ap ${ap} | Ci ${ci}`);
+            const ap = getNumericValue(state.apertura.insumos[k]);
+            const ci = getNumericValue(state.cierre.insumos[k]);
+            if (ap !== 0 || ci !== 0) {
+              const p = [];
+              if (ap !== 0) p.push(`Ap ${ap}`);
+              if (ci !== 0) p.push(`Ci ${ci}`);
+              insLines.push(`- ${item.label} (${b.label}): ${p.join(' | ')}`);
             }
           });
         });
         INSUMOS_GENERAL.forEach(item => {
-          const k = item.id;
-          if (hasValue(state.apertura.insumos[k]) || hasValue(state.cierre.insumos[k])) {
-            const ap = getNumericValue(state.apertura.insumos[k]);
-            const ci = getNumericValue(state.cierre.insumos[k]);
-            insLines.push(`- ${item.label}: Ap ${ap} | Ci ${ci}`);
+          const ap = getNumericValue(state.apertura.insumos[item.id]);
+          const ci = getNumericValue(state.cierre.insumos[item.id]);
+          if (ap !== 0 || ci !== 0) {
+            const p = [];
+            if (ap !== 0) p.push(`Ap ${ap}`);
+            if (ci !== 0) p.push(`Ci ${ci}`);
+            insLines.push(`- ${item.label}: ${p.join(' | ')}`);
           }
         });
-        if (insLines.length) {
-          lines.push('🛍️ *STOCK INSUMOS*');
-          lines.push(...insLines);
-          lines.push('');
-        }
+        if (insLines.length) sections.push(['🛍️ *STOCK INSUMOS*', ...insLines].join('\n'));
 
-        // Regalos con datos
+        // 5. Stock Regalos (solo distinto de 0)
         const regLines = [];
         REGALOS.forEach(item => {
           BRANDS.forEach(b => {
             const k = `${item.id}_${b.id}`;
-            if (hasValue(state.apertura.regalos[k]) || hasValue(state.cierre.regalos[k])) {
-              const ap = getNumericValue(state.apertura.regalos[k]);
-              const ci = getNumericValue(state.cierre.regalos[k]);
-              regLines.push(`- ${item.label} (${b.label}): Ap ${ap} | Ci ${ci}`);
+            const ap = getNumericValue(state.apertura.regalos[k]);
+            const ci = getNumericValue(state.cierre.regalos[k]);
+            if (ap !== 0 || ci !== 0) {
+              const p = [];
+              if (ap !== 0) p.push(`Ap ${ap}`);
+              if (ci !== 0) p.push(`Ci ${ci}`);
+              regLines.push(`- ${item.label} (${b.label}): ${p.join(' | ')}`);
             }
           });
         });
-        if (regLines.length) {
-          lines.push('🎁 *STOCK REGALOS*');
-          lines.push(...regLines);
-          lines.push('');
+        if (regLines.length) sections.push(['🎁 *STOCK REGALOS*', ...regLines].join('\n'));
+
+        // 6. Recordatorios
+        if (mov.recordatorios && mov.recordatorios.trim()) {
+          sections.push(['📝 *RECORDATORIOS*', mov.recordatorios.trim()].join('\n'));
         }
 
-        if (mov.recordatorios.trim()) {
-          lines.push('📝 *RECORDATORIOS*');
-          lines.push(mov.recordatorios.trim());
-          lines.push('');
-        }
-
-        // Bloque Final de DIFERENCIAS
-        lines.push('⚠️ *DIFERENCIAS FINALES (CIERRE - APERTURA)*');
+        // 7. Diferencias Finales (solo lo que tenga diferencia distinta de 0)
         const diffLines = [];
         VITRINAS.forEach(v => {
           const d = getNumericValue(state.cierre.vitrinas[v.id].expr) - getNumericValue(state.apertura.vitrinas[v.id].expr);
-          if (d !== 0) diffLines.push(`• ${v.
+          if (d !== 0) diffLines.push(`• ${v.label} (${v.tag}): ${d > 0 ? '+' + d : d}`);
+        });
+        INSUMOS_BRANDED.forEach(item => {
+          BRANDS.forEach(b => {
+            const k = `${item.id}_${b.id}`;
+            const d = getNumericValue(state.cierre.insumos[k]) - getNumericValue(state.apertura.insumos[k]);
+            if (d !== 0) diffLines.push(`• Insumo ${item.label} (${b.label}): ${d > 0 ? '+' + d : d}`);
+          });
+        });
+        INSUMOS_GENERAL.forEach(item => {
+          const d = getNumericValue(state.cierre.insumos[item.id]) - getNumericValue(state.apertura.insumos[item.id]);
+          if (d !== 0) diffLines.push(`• Insumo ${item.label}: ${d > 0 ? '+' + d : d}`);
+        });
+        REGALOS.forEach(item => {
+          BRANDS.forEach(b => {
+            const k = `${item.id}_${b.id}`;
+            const d = getNumericValue(state.cierre.regalos[k]) - getNumericValue(state.apertura.regalos[k]);
+            if (d !== 0) diffLines.push(`• Regalo ${item.label} (${b.label}): ${d > 0 ? '+' + d : d}`);
+          });
+        });
+        if (diffLines.length) {
+          sections.push(['⚠️ *DIFERENCIAS (CIERRE - APERTURA)*', ...diffLines].join('\n'));
+        }
+
+        if (sections.length === 0) {
+          return 'Sin información registrada aún.';
+        }
+
+        return ['📋 *CONTROL DE INVENTARIO*', '', sections.join('\n\n')].join('\n');
+      }
+
+      function renderDiferencias() {
+        const container = document.getElementById('view-diferencias');
+        const t = computeTotals();
+
+        let html = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-2xl bg-obsidian-900 border border-obsidian-800 p-4 shadow-lg">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-2">Total Relojes</div>
+              <div class="flex items-end justify-between">
+                <div class="text-xs text-gray-400 space-y-0.5">
+                  <div>Apertura: <strong class="text-white">${t.apRelojes}</strong></div>
+                  <div>Cierre: <strong class="text-white">${t.ciRelojes}</strong></div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[10px] text-gray-500 uppercase">Diferencia</div>
+                  <div class="mt-0.5">${formatDiffBadge(t.diffRelojes)}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-obsidian-900 border border-obsidian-800 p-4 shadow-lg">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-2">Total Correas</div>
+              <div class="flex items-end justify-between">
+                <div class="text-xs text-gray-400 space-y-0.5">
+                  <div>Apertura: <strong class="text-white">${t.apCorreas}</strong></div>
+                  <div>Cierre: <strong class="text-white">${t.ciCorreas}</strong></div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[10px] text-gray-500 uppercase">Diferencia</div>
+                  <div class="mt-0.5">${formatDiffBadge(t.diffCorreas)}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-obsidian-900 border border-obsidian-800 p-4 shadow-lg">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-2">Ventas Unidades</div>
+              <div class="flex items-end justify-between">
+                <div class="text-xs text-gray-400 space-y-0.5">
+                  <div>Relojes: <strong class="text-white">${t.ventasRelojes}</strong></div>
+                  <div>Correas: <strong class="text-white">${t.ventasCorreas}</strong></div>
+                </div>
+                <div class="text-[10px] text-gray-500 text-right">
+                  T:${t.vTissot} · M:${t.vMido} · C:${t.vCertina}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between bg-obsidian-900 border border-obsidian-800 rounded-2xl px-4 py-3">
+            <span class="text-xs sm:text-sm font-semibold text-gray-200">Mostrar solo diferencias</span>
+            <button type="button" id="toggle-diff-filter" role="switch" aria-checked="${showOnlyDiffs}"
+              class="w-12 h-6 rounded-full transition-colors p-0.5 ${showOnlyDiffs ? 'bg-amber-500' : 'bg-obsidian-700'}">
+              <span class="block w-5 h-5 rounded-full bg-white shadow transform transition-transform ${showOnlyDiffs ? 'translate-x-6' : 'translate-x-0'}"></span>
+            </button>
+          </div>
+        `;
+
+        const buildTable = (title, rows) => {
+          const filtered = showOnlyDiffs ? rows.filter(r => r.diff !== 0) : rows;
+          let tbl = `
+            <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden shadow-lg">
+              <div class="px-4 py-3 bg-obsidian-850 border-b border-obsidian-800">
+                <h3 class="text-sm font-bold text-white uppercase tracking-wide">${title}</h3>
+              </div>
+          `;
+          if (filtered.length === 0) {
+            tbl += `<div class="p-4 text-xs text-gray-500 text-center">Sin diferencias en esta sección.</div></div>`;
+            return tbl;
+          }
+          tbl += `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-obsidian-950/60 text-[10px] uppercase tracking-wider text-gray-400 border-b border-obsidian-800">
+                    <th class="py-2 px-3">Ítem</th>
+                    <th class="py-2 px-2 text-right">Ap.</th>
+                    <th class="py-2 px-2 text-right">Ci.</th>
+                    <th class="py-2 px-3 text-right">Dif.</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-obsidian-800/70 text-xs">
+          `;
+          filtered.forEach(r => {
+            tbl += `
+              <tr>
+                <td class="py-2 px-3 font-medium text-gray-200">${escapeHtml(r.name)}</td>
+                <td class="py-2 px-2 text-right text-gray-400 font-mono">${r.ap}</td>
+                <td class="py-2 px-2 text-right text-white font-mono font-semibold">${r.ci}</td>
+                <td class="py-2 px-3 text-right">${formatDiffBadge(r.diff)}</td>
+              </tr>
+            `;
+          });
+          tbl += `</tbody></table></div></div>`;
+          return tbl;
+        };
+
+        const vitRows = VITRINAS.map(v => {
+          const ap = getNumericValue(state.apertura.vitrinas[v.id].expr);
+          const ci = getNumericValue(state.cierre.vitrinas[v.id].expr);
+          return { name: `${v.label} (${v.tag})`, ap, ci, diff: ci - ap };
+        });
+        html += buildTable('Vitrinas (Relojes y Correas)', vitRows);
+
+        const insRows = [];
+        INSUMOS_BRANDED.forEach(item => {
+          BRANDS.forEach(b => {
+            const k = `${item.id}_${b.id}`;
+            const ap = getNumericValue(state.apertura.insumos[k]);
+            const ci = getNumericValue(state.cierre.insumos[k]);
+            insRows.push({ name: `${item.label} — ${b.label}`, ap, ci, diff: ci - ap });
+          });
+        });
+        INSUMOS_GENERAL.forEach(item => {
+          const ap = getNumericValue(state.apertura.insumos[item.id]);
+          const ci = getNumericValue(state.cierre.insumos[item.id]);
+          insRows.push({ name: item.label, ap, ci, diff: ci - ap });
+        });
+        html += buildTable('Stock Insumos', insRows);
+
+        const regRows = [];
+        REGALOS.forEach(item => {
+          BRANDS.forEach(b => {
+            const k = `${item.id}_${b.id}`;
+            const ap = getNumericValue(state.apertura.regalos[k]);
+            const ci = getNumericValue(state.cierre.regalos[k]);
+            regRows.push({ name: `${item.label} — ${b.label}`, ap, ci, diff: ci - ap });
+          });
+        });
+        html += buildTable('Stock Regalos', regRows);
+
+        const reportText = generateTextReport();
+        html += `
+          <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden shadow-lg">
+            <div class="px-4 py-3 bg-obsidian-850 border-b border-obsidian-800 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white uppercase tracking-wide">Reporte Listo para Copiar</h3>
+              <button type="button" id="btn-copy-report" class="px-3.5 py-1.5 rounded-xl bg-amber-500 text-obsidian-950 text-xs font-bold hover:bg-amber-400 transition shadow-md shadow-amber-500/20">
+                Copiar Texto
+              </button>
+            </div>
+            <div class="p-3">
+              <textarea id="report-preview" readonly rows="10" class="w-full rounded-xl bg-obsidian-950 border border-obsidian-700 p-3 text-xs font-mono text-gray-200 leading-relaxed focus:outline-none">${escapeHtml(reportText)}</textarea>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" id="btn-export-json" class="py-3 px-4 rounded-2xl bg-obsidian-900 border border-obsidian-700 text-xs sm:text-sm font-semibold text-gray-200 hover:border-amber-500/50 transition">
+              Exportar Respaldo (.json)
+            </button>
+            <button type="button" id="btn-import-json" class="py-3 px-4 rounded-2xl bg-obsidian-900 border border-obsidian-700 text-xs sm:text-sm font-semibold text-gray-200 hover:border-amber-500/50 transition">
+              Subir / Importar (.json)
+            </button>
+            <button type="button" id="btn-reset-all" class="py-3 px-4 rounded-2xl bg-red-500/15 border border-red-500/40 text-xs sm:text-sm font-bold text-red-400 hover:bg-red-500/25 transition">
+              Nuevo Turno (Limpiar)
+            </button>
+          </div>
+        `;
+
+        container.innerHTML = html;
+
+        document.getElementById('toggle-diff-filter').addEventListener('click', () => {
+          showOnlyDiffs = !showOnlyDiffs;
+          renderDiferencias();
+        });
+
+        document.getElementById('btn-copy-report').addEventListener('click', () => {
+          const textarea = document.getElementById('report-preview');
+          const textToCopy = textarea.value;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(textToCopy)
+              .then(() => showToast('Reporte copiado al portapapeles'))
+              .catch(() => fallbackCopy(textarea));
+          } else {
+            fallbackCopy(textarea);
+          }
+        });
+
+        function fallbackCopy(textarea) {
+          textarea.select();
+          textarea.setSelectionRange(0, 99999);
+          try {
+            const ok = document.execCommand('copy');
+            showToast(ok ? 'Reporte copiado al portapapeles' : 'Copia el texto manualmente');
+          } catch (e) {
+            showToast('Copia el texto manualmente');
+          }
+        }
+
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `inventario_${state.fecha || 'respaldo'}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Respaldo JSON descargado');
+        });
+
+        document.getElementById('btn-import-json').addEventListener('click', () => {
+          document.getElementById('import-json-input').click();
+        });
+
+        document.getElementById('btn-reset-all').addEventListener('click', () => {
+          openConfirmModal(
+            'Nuevo Turno (Limpiar todo)',
+            'Se borrarán todos los datos de Apertura, Movimientos, Cierre, Fecha y Nombres. ¿Estás seguro?',
+            () => {
+              state = createEmptyState();
+              saveState();
+              closeCalculator();
+              syncHeaderInputs();
+              renderAll();
+              showToast('Turno limpiado por completo');
+            }
+          );
+        });
+      }
+
+      function getFieldValueByKey(key) {
+        const parts = key.split('.');
+        if (parts[0] === 'apertura' || parts[0] === 'cierre') {
+          const phase = parts[0], sec = parts[1], id = parts[2];
+          if (sec === 'vitrinas') return state[phase].vitrinas[id].expr || '';
+          return state[phase][sec][id] || '';
+        }
+        if (parts[0] === 'movimientos' && parts[1] === 'ventas') {
+          return state.movimientos.ventas[parts[2]] || '';
+        }
+        return '';
+      }
+
+      function setFieldValueByKey(key, val) {
+        const parts = key.split('.');
+        if (parts[0] === 'apertura' || parts[0] === 'cierre') {
+          const phase = parts[0], sec = parts[1], id = parts[2];
+          if (sec === 'vitrinas') state[phase].vitrinas[id].expr = val;
+          else state[phase][sec][id] = val;
+        } else if (parts[0] === 'movimientos' && parts[1] === 'ventas') {
+          state.movimientos.ventas[parts[2]] = val;
+        }
+        saveState();
+      }
+
+      function updateCalcDisplay() {
+        if (!activeField) return;
+        const expr = getFieldValueByKey(activeField.key);
+        const total = evaluateExpression(expr);
+        document.getElementById('calc-field-label').textContent = activeField.label;
+        document.getElementById('calc-expr-display').textContent = expr || '0';
+        document.getElementById('calc-total-display').textContent = `= ${total === null ? 0 : total}`;
+
+        const btn = document.querySelector(`[data-calc-field="${activeField.key}"]`);
+        if (btn) {
+          const parts = activeField.key.split('.');
+          const isSmallGrid = (parts[1] === 'insumos' && !INSUMOS_GENERAL.some(g => g.id === parts[2])) || parts[1] === 'regalos';
+          const isCierre = parts[0] === 'cierre';
+          let apRef = '';
+          if (isCierre && isSmallGrid) {
+            const apExpr = state.apertura[parts[1]][parts[2]];
+            if (hasValue(apExpr)) apRef = `<span class="text-[9px] text-gray-500">Ap:${evaluateExpression(apExpr)}</span>`;
+          }
+          if (hasValue(expr)) {
+            btn.innerHTML = isSmallGrid
+              ? `<span class="text-[10px] font-mono text-gray-400 truncate max-w-full">${escapeHtml(expr)}</span>
+                 <span class="text-xs font-extrabold text-amber-400 leading-tight">= ${total}</span>${apRef}`
+              : `<span class="text-[11px] font-mono text-gray-400 truncate w-full text-right">${escapeHtml(expr)}</span>
+                 <span class="text-sm font-extrabold text-amber-400 leading-tight">= ${total}</span>`;
+          } else {
+            btn.innerHTML = isSmallGrid
+              ? `<span class="text-xs text-gray-600">-</span>${apRef}`
+              : `<span class="text-xs text-gray-600">0</span>`;
+          }
+
+          if ((parts[0] === 'apertura' || parts[0] === 'cierre') && parts[1] === 'vitrinas') {
+            const ph = parts[0];
+            let tr = 0, tc = 0;
+            VITRINAS.forEach(v => {
+              const val = getNumericValue(state[ph].vitrinas[v.id].expr);
+              if (v.type === 'relojes') tr += val;
+              else tc += val;
+            });
+            const elR = document.getElementById(`total-relojes-${ph}`);
+            const elC = document.getElementById(`total-correas-${ph}`);
+            if (elR) elR.textContent = tr;
+            if (elC) elC.textContent = tc;
+          }
+        }
+      }
+
+      function openCalculatorFor(btn) {
+        document.querySelectorAll('.field-active').forEach(el => el.classList.remove('field-active'));
+        const key = btn.getAttribute('data-calc-field');
+        const label = btn.getAttribute('data-calc-label') || 'Campo';
+        activeField = { key, label };
+        btn.classList.add('field-active');
+
+        const kb = document.getElementById('calc-keyboard');
+        kb.classList.remove('translate-y-full');
+        document.getElementById('main-content').style.paddingBottom = '360px';
+
+        updateCalcDisplay();
+
+        setTimeout(() => {
+          btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 80);
+      }
+
+      function closeCalculator() {
+        document.querySelectorAll('.field-active').forEach(el => el.classList.remove('field-active'));
+        activeField = null;
+        document.getElementById('calc-keyboard').classList.add('translate-y-full');
+        document.getElementById('main-content').style.paddingBottom = '40px';
+      }
+
+      function navigateCalcField(direction) {
+        if (!activeField) return;
+        const currentView = document.getElementById(`view-${activeTab}`);
+        const triggers = Array.from(currentView.querySelectorAll('.calc-trigger'));
+        const idx = triggers.findIndex(el => el.getAttribute('data-calc-field') === activeField.key);
+        if (idx === -1) return;
+        const nextIdx = idx + direction;
+        if (nextIdx >= 0 && nextIdx < triggers.length) {
+          openCalculatorFor(triggers[nextIdx]);
+        } else {
+          showToast(direction > 0 ? 'Último campo de esta pestaña' : 'Primer campo de esta pestaña');
+        }
+      }
+
+      function handleCalcKey(action) {
+        if (!activeField) return;
+        if (action === 'done') { closeCalculator(); return; }
+        if (action === 'next') { navigateCalcField(1); return; }
+        if (action === 'prev') { navigateCalcField(-1); return; }
+
+        let current = getFieldValueByKey(activeField.key);
+
+        if (action === 'clear') {
+          current = '';
+        } else if (action === 'backspace') {
+          current = current.slice(0, -1);
+        } else if (action === '+' || action === '-') {
+          if (current.length === 0) {
+            if (action === '-') current = '-';
+          } else {
+            const last = current[current.length - 1];
+            current = (last === '+' || last === '-') ? current.slice(0, -1) + action : current + action;
+          }
+        } else if (/^[0-9]$/.test(action)) {
+          current += action;
+        }
+
+        setFieldValueByKey(activeField.key, current);
+        updateCalcDisplay();
+      }
+
+      function switchTab(tab) {
+        closeCalculator();
+        activeTab = tab;
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const isTarget = btn.getAttribute('data-tab') === tab;
+          if (isTarget) {
+            btn.classList.add('bg-amber-500', 'text-obsidian-950', 'shadow-md');
+            btn.classList.remove('text-gray-400', 'hover:text-white');
+          } else {
+            btn.classList.remove('bg-amber-500', 'text-obsidian-950', 'shadow-md');
+            btn.classList.add('text-gray-400', 'hover:text-white');
+          }
+        });
+
+        document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
+        document.getElementById(`view-${tab}`).classList.remove('hidden');
+
+        if (tab === 'apertura') renderPhase('apertura');
+        if (tab === 'cierre') renderPhase('cierre');
+        if (tab === 'movimientos') renderMovimientos();
+        if (tab === 'diferencias') renderDiferencias();
+
+        window.scrollTo(0, 0);
+      }
+
+      function syncHeaderInputs() {
+        document.getElementById('input-fecha').value = state.fecha;
+        document.getElementById('input-nombres').value = state.nombres;
+        updateHeaderSummary();
+      }
+
+      function renderAll() {
+        renderPhase('apertura');
+        renderMovimientos();
+        renderPhase('cierre');
+        renderDiferencias();
+      }
+
+      document.getElementById('main-content').addEventListener('click', (e) => {
+        const calcBtn = e.target.closest('.calc-trigger');
+        if (calcBtn) { openCalculatorFor(calcBtn); return; }
+
+        const obsToggle = e.target.closest('[data-obs-toggle]');
+        if (obsToggle) {
+          const id = obsToggle.getAttribute('data-obs-toggle');
+          const wrap = document.getElementById(`obs-wrap-${id}`);
+          if (wrap) {
+            wrap.classList.toggle('hidden');
+            if (!wrap.classList.contains('hidden')) {
+              const inp = wrap.querySelector('input');
+              if (inp) inp.focus();
+            }
+          }
+          return;
+        }
+
+        const addRec = e.target.closest('[data-add-record]');
+        if (addRec) {
+          const type = addRec.getAttribute('data-add-record');
+          if (type === 'devoluciones' || type === 'cambios') {
+            state.movimientos[type].push({
+              boleta: '', fechaCompra: '', fechaCambio: '',
+              refEntra: '', precioEntra: '', unidadEntra: '', refSale: ''
+            });
+          } else if (type === 'recepciones') {
+            state.movimientos.recepciones.push({ guia: '', entra: '', fecha: '', total: '' });
+          }
+          saveState();
+          renderMovimientos();
+          return;
+        }
+
+        const delRec = e.target.closest('[data-del-record]');
+        if (delRec) {
+          const [type, idxStr] = delRec.getAttribute('data-del-record').split('|');
+          state.movimientos[type].splice(parseInt(idxStr, 10), 1);
+          saveState();
+          renderMovimientos();
+          showToast('Registro eliminado');
+        }
+      });
+
+      document.getElementById('main-content').addEventListener('input', (e) => {
+        const obsInput = e.target.closest('[data-obs-input]');
+        if (obsInput) {
+          const [phase, id] = obsInput.getAttribute('data-obs-input').split('|');
+          state[phase].vitrinas[id].obs = obsInput.value;
+          saveState();
+          return;
+        }
+
+        const recInput = e.target.closest('[data-rec-input]');
+        if (recInput) {
+          const [type, idxStr, field] = recInput.getAttribute('data-rec-input').split('|');
+          state.movimientos[type][parseInt(idxStr, 10)][field] = recInput.value;
+          saveState();
+          return;
+        }
+
+        if (e.target.id === 'input-recordatorios') {
+          state.movimientos.recordatorios = e.target.value;
+          saveState();
+        }
+      });
+
+      document.getElementById('calc-keyboard').addEventListener('click', (e) => {
+        const keyBtn = e.target.closest('[data-calc]');
+        if (keyBtn) handleCalcKey(keyBtn.getAttribute('data-calc'));
+      });
+
+      document.getElementById('calc-close-btn').addEventListener('click', closeCalculator);
+
+      document.getElementById('input-fecha').addEventListener('input', (e) => {
+        state.fecha = e.target.value;
+        saveState();
+        updateHeaderSummary();
+      });
+
+      document.getElementById('input-nombres').addEventListener('input', (e) => {
+        state.nombres = e.target.value;
+        saveState();
+        updateHeaderSummary();
+      });
+
+      document.getElementById('toggle-turno-btn').addEventListener('click', () => {
+        const panel = document.getElementById('turno-panel');
+        const icon = document.getElementById('toggle-turno-icon');
+        panel.classList.toggle('hidden');
+        icon.classList.toggle('rotate-180');
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      document.getElementById('modal-cancel-btn').addEventListener('click', closeConfirmModal);
+      document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+        if (typeof modalCallback === 'function') modalCallback();
+        closeConfirmModal();
+      });
+
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            state = mergeWithDefault(parsed);
+            saveState();
+            syncHeaderInputs();
+            renderAll();
+            showToast('Respaldo importado correctamente');
+          } catch (err) {
+            showToast('Archivo JSON inválido');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      syncHeaderInputs();
+      switchTab('apertura');
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.error('Error registrando SW:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
