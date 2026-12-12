@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0d0d0f">
+  <link rel="apple-touch-icon" href="./icon.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Control de Inventario — Fin de Semana</title>
@@ -1669,4 +1672,13 @@
     })();
   </script>
 </body>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.error('Error registrando SW:', err);
+      });
+    });
+  }
+</script>
 </html>
