@@ -130,15 +130,21 @@
     <section id="view-diferencias" class="tab-view hidden space-y-5"></section>
   </main>
 
-  <!-- Pie Fijo con Botón para Copiar Texto -->
+  <!-- Pie Fijo con Botones: Guardar, Limpiar y Copiar -->
   <footer id="footer-copy-bar" class="fixed bottom-0 left-0 right-0 z-30 bg-obsidian-950/95 backdrop-blur-md border-t border-obsidian-800 px-3 py-2.5 transition-transform duration-200">
-    <div class="max-w-3xl mx-auto">
-      <button id="btn-footer-copy" type="button" class="w-full py-3 px-4 rounded-xl bg-amber-500 text-obsidian-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 hover:bg-amber-400 active:scale-[0.99] transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+    <div class="max-w-3xl mx-auto grid grid-cols-12 gap-2">
+      <button id="btn-footer-save" type="button" class="col-span-3 py-3 px-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1 hover:bg-emerald-500/25 active:scale-[0.98] transition">
+        <span>Guardar</span>
+      </button>
+      <button id="btn-footer-clear" type="button" class="col-span-3 py-3 px-2 rounded-xl bg-red-500/15 border border-red-500/40 text-red-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1 hover:bg-red-500/25 active:scale-[0.98] transition">
+        <span>Limpiar</span>
+      </button>
+      <button id="btn-footer-copy" type="button" class="col-span-6 py-3 px-3 rounded-xl bg-amber-500 text-obsidian-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-lg shadow-amber-500/20 hover:bg-amber-400 active:scale-[0.98] transition">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
           <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
         </svg>
-        <span>Copiar texto registrado</span>
+        <span>Copiar texto</span>
       </button>
     </div>
   </footer>
@@ -222,20 +228,20 @@
       const STORAGE_KEY = 'inventario_relojeria_v1';
 
       const VITRINAS = [
-        { id: 'v1', label: 'V.1 Exhibición', type: 'relojes', tag: 'Relojes' },
-        { id: 'v2', label: 'V.2', type: 'relojes', tag: 'Relojes' },
-        { id: 'v3', label: 'V.3', type: 'relojes', tag: 'Relojes' },
-        { id: 't1', label: 'T.1', type: 'relojes', tag: 'Relojes' },
-        { id: 't2', label: 'T.2', type: 'relojes', tag: 'Relojes' },
-        { id: 't3', label: 'T.3', type: 'relojes', tag: 'Relojes' },
-        { id: 'bodega_h', label: 'BODEGA H', type: 'relojes', tag: 'Relojes' },
-        { id: 'bodega_m', label: 'BODEGA M', type: 'relojes', tag: 'Relojes' },
-        { id: 'ex_correas', label: 'EX', type: 'correas', tag: 'Correas' },
-        { id: 'bc_correas', label: 'BC', type: 'correas', tag: 'Correas' },
-        { id: 'mido', label: 'MIDO', type: 'relojes', tag: 'Relojes' },
-        { id: 'bm', label: 'BM', type: 'relojes', tag: 'Relojes' },
-        { id: 'cert', label: 'CERT', type: 'relojes', tag: 'Relojes' },
-        { id: 'bc_cert', label: 'BC', type: 'relojes', tag: 'Relojes / Certina' },
+        { id: 'v1', label: 'V.1 Exhibición', copyLabel: 'Vitrina 1', type: 'relojes', tag: 'Relojes' },
+        { id: 'v2', label: 'V.2', copyLabel: 'Vitrina 2', type: 'relojes', tag: 'Relojes' },
+        { id: 'v3', label: 'V.3', copyLabel: 'Vitrina 3', type: 'relojes', tag: 'Relojes' },
+        { id: 't1', label: 'T.1', copyLabel: 'T.1', type: 'relojes', tag: 'Relojes' },
+        { id: 't2', label: 'T.2', copyLabel: 'T.2', type: 'relojes', tag: 'Relojes' },
+        { id: 't3', label: 'T.3', copyLabel: 'T.3', type: 'relojes', tag: 'Relojes' },
+        { id: 'bodega_h', label: 'BODEGA H', copyLabel: 'Bodega hombre', type: 'relojes', tag: 'Relojes' },
+        { id: 'bodega_m', label: 'BODEGA M', copyLabel: 'Bodega mujer', type: 'relojes', tag: 'Relojes' },
+        { id: 'ex_correas', label: 'EX', copyLabel: 'EX', type: 'correas', tag: 'Correas' },
+        { id: 'bc_correas', label: 'BC', copyLabel: 'BC', type: 'correas', tag: 'Correas' },
+        { id: 'mido', label: 'MIDO', copyLabel: 'MIDO', type: 'relojes', tag: 'Relojes' },
+        { id: 'bm', label: 'BM', copyLabel: 'BM', type: 'relojes', tag: 'Relojes' },
+        { id: 'cert', label: 'CERT', copyLabel: 'CERT', type: 'relojes', tag: 'Relojes' },
+        { id: 'bc_cert', label: 'BC', copyLabel: 'BC', type: 'relojes', tag: 'Relojes / Certina' },
       ];
 
       const BRANDS = [
@@ -533,6 +539,21 @@
         modalCallback = null;
       }
 
+      function confirmResetAll() {
+        openConfirmModal(
+          'Limpiar información',
+          'Se borrarán todos los datos de Apertura, Movimientos, Cierre, Fecha y Nombres. ¿Estás seguro?',
+          () => {
+            state = createEmptyState();
+            saveState();
+            closeCalculator();
+            syncHeaderInputs();
+            renderAll();
+            showToast('Información limpiada');
+          }
+        );
+      }
+
       function updateHeaderSummary() {
         const el = document.getElementById('header-summary');
         const parts = [];
@@ -630,7 +651,7 @@
           <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden shadow-lg">
             <div class="px-4 py-3 bg-obsidian-850 border-b border-obsidian-800 flex items-center justify-between">
               <div>
-                <h2 class="text-sm font-bold text-white uppercase tracking-wide">A. Vitrinas (Relojes y Correas)</h2>
+                <h2 class="text-sm font-bold text-white uppercase tracking-wide">A. Vitrinas y Bodegas</h2>
                 <p class="text-[11px] text-gray-400">Casilla principal y casilla + adic aparte</p>
               </div>
               <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 text-[11px] font-bold uppercase">${phase}</span>
@@ -1117,7 +1138,7 @@
         const allRegalos = getAllRegalos();
         const blocks = [];
 
-        // 1. Vitrinas
+        // 1. Vitrinas y Bodegas (sin título al comienzo)
         const vitLines = [];
         let totRelojes = 0;
         let totCorreas = 0;
@@ -1131,12 +1152,13 @@
           if (v.type === 'relojes') totRelojes += total;
           else totCorreas += total;
 
-          vitLines.push(`${v.label} ${valStr || '0'}${obs ? ` (${obs})` : ''}`);
+          const name = v.copyLabel || v.label;
+          vitLines.push(`${name} ${valStr || '0'}${obs ? ` (${obs})` : ''}`);
         });
         if (vitLines.length) {
           if (totRelojes !== 0) vitLines.push(`Total Relojes ${totRelojes}`);
           if (totCorreas !== 0) vitLines.push(`Total Correas ${totCorreas}`);
-          blocks.push(['*Vitrinas*', ...vitLines].join('\n'));
+          blocks.push(vitLines.join('\n'));
         }
 
         // 2. Stock Insumos agrupado por marca en orden: Tissot -> Mido -> Certina
@@ -1249,7 +1271,7 @@
             const ap = getNumericValue(state.apertura.vitrinas[v.id].expr) + getNumericValue(state.apertura.vitrinas[v.id].adic);
             const ci = getNumericValue(state.cierre.vitrinas[v.id].expr) + getNumericValue(state.cierre.vitrinas[v.id].adic);
             const d = ci - ap;
-            if (d !== 0) diffLines.push(`${v.label} ${d > 0 ? '+' + d : d}`);
+            if (d !== 0) diffLines.push(`${v.copyLabel || v.label} ${d > 0 ? '+' + d : d}`);
           });
           BRANDS.forEach(b => {
             INSUMOS_BRANDED.forEach(item => {
@@ -1388,13 +1410,13 @@
           const ap = getNumericValue(state.apertura.vitrinas[v.id].expr) + getNumericValue(state.apertura.vitrinas[v.id].adic);
           const ci = getNumericValue(state.cierre.vitrinas[v.id].expr) + getNumericValue(state.cierre.vitrinas[v.id].adic);
           return {
-            name: `${v.label} (${v.tag})`,
+            name: `${v.copyLabel || v.label} (${v.tag})`,
             apLabel: formatMainAndAdic(state.apertura.vitrinas[v.id].expr, state.apertura.vitrinas[v.id].adic) || '0',
             ciLabel: formatMainAndAdic(state.cierre.vitrinas[v.id].expr, state.cierre.vitrinas[v.id].adic) || '0',
             diff: ci - ap
           };
         });
-        html += buildTable('Vitrinas (Relojes y Correas)', vitRows);
+        html += buildTable('Vitrinas y Bodegas', vitRows);
 
         const insRows = [];
         INSUMOS_BRANDED.forEach(item => {
@@ -1493,20 +1515,7 @@
           document.getElementById('import-json-input').click();
         });
 
-        document.getElementById('btn-reset-all').addEventListener('click', () => {
-          openConfirmModal(
-            'Nuevo Turno (Limpiar todo)',
-            'Se borrarán todos los datos de Apertura, Movimientos, Cierre, Fecha y Nombres. ¿Estás seguro?',
-            () => {
-              state = createEmptyState();
-              saveState();
-              closeCalculator();
-              syncHeaderInputs();
-              renderAll();
-              showToast('Turno limpiado por completo');
-            }
-          );
-        });
+        document.getElementById('btn-reset-all').addEventListener('click', confirmResetAll);
       }
 
       function getFieldValueByKey(key) {
@@ -1792,6 +1801,13 @@
           saveState();
         }
       });
+
+      document.getElementById('btn-footer-save').addEventListener('click', () => {
+        saveState();
+        showToast('Información guardada');
+      });
+
+      document.getElementById('btn-footer-clear').addEventListener('click', confirmResetAll);
 
       document.getElementById('btn-footer-copy').addEventListener('click', () => {
         copyTextToClipboard(generateTextReport());
