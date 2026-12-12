@@ -100,7 +100,7 @@
         </button>
       </div>
 
-      <!-- Bloque Colapsable (oculto por defecto para ver los campos al instante) -->
+      <!-- Bloque Colapsable -->
       <div id="turno-panel" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2.5 pt-1">
         <div>
           <label for="input-fecha" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">Fecha</label>
@@ -123,12 +123,25 @@
   </header>
 
   <!-- Contenido Principal -->
-  <main id="main-content" class="flex-1 w-full max-w-3xl mx-auto px-3 pt-4 pb-10 transition-all duration-200">
+  <main id="main-content" class="flex-1 w-full max-w-3xl mx-auto px-3 pt-4 pb-24 transition-all duration-200">
     <section id="view-apertura" class="tab-view space-y-5"></section>
     <section id="view-movimientos" class="tab-view hidden space-y-5"></section>
     <section id="view-cierre" class="tab-view hidden space-y-5"></section>
     <section id="view-diferencias" class="tab-view hidden space-y-5"></section>
   </main>
+
+  <!-- Pie Fijo con Botón para Copiar Texto -->
+  <footer id="footer-copy-bar" class="fixed bottom-0 left-0 right-0 z-30 bg-obsidian-950/95 backdrop-blur-md border-t border-obsidian-800 px-3 py-2.5 transition-transform duration-200">
+    <div class="max-w-3xl mx-auto">
+      <button id="btn-footer-copy" type="button" class="w-full py-3 px-4 rounded-xl bg-amber-500 text-obsidian-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 hover:bg-amber-400 active:scale-[0.99] transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+        </svg>
+        <span>Copiar texto registrado</span>
+      </button>
+    </div>
+  </footer>
 
   <!-- Teclado de Calculadora Fijo en la Parte Inferior -->
   <div id="calc-keyboard" class="fixed bottom-0 left-0 right-0 z-40 transform translate-y-full transition-transform duration-200 ease-out bg-obsidian-900/98 backdrop-blur-xl border-t-2 border-amber-500/40 shadow-[0_-10px_40px_rgba(0,0,0,0.75)]">
@@ -287,6 +300,7 @@
         return {
           fecha: '',
           nombres: '',
+          customRegalos: [],
           apertura: createEmptyPhase(),
           cierre: createEmptyPhase(),
           movimientos: {
@@ -306,6 +320,10 @@
       let modalCallback = null;
       let toastTimer = null;
 
+      function getAllRegalos() {
+        return [...REGALOS, ...(state.customRegalos || [])];
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -323,7 +341,19 @@
         base.fecha = typeof parsed.fecha === 'string' ? parsed.fecha : '';
         base.nombres = typeof parsed.nombres === 'string' ? parsed.nombres : '';
 
+        if (Array.isArray(parsed.customRegalos)) {
+          base.customRegalos = parsed.customRegalos
+            .filter(r => r && typeof r.id === 'string' && typeof r.label === 'string' && r.label.trim())
+            .map(r => ({ id: r.id, label: r.label.trim(), custom: true }));
+        }
+
         ['apertura', 'cierre'].forEach(phase => {
+          base.customRegalos.forEach(item => {
+            BRANDS.forEach(b => {
+              base[phase].regalos[`${item.id}_${b.id}`] = '';
+            });
+          });
+
           if (parsed[phase]) {
             if (parsed[phase].vitrinas) {
               VITRINAS.forEach(v => {
@@ -344,7 +374,7 @@
               });
             }
             if (parsed[phase].regalos) {
-              Object.keys(base[phase].regalos).forEach(k => {
+              Object.keys(parsed[phase].regalos).forEach(k => {
                 if (typeof parsed[phase].regalos[k] === 'string') {
                   base[phase].regalos[k] = parsed[phase].regalos[k];
                 }
@@ -424,6 +454,34 @@
         }, 2300);
       }
 
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('Texto copiado al portapapeles'))
+            .catch(() => fallbackCopyText(text));
+        } else {
+          fallbackCopyText(text);
+        }
+      }
+
+      function fallbackCopyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        try {
+          const ok = document.execCommand('copy');
+          showToast(ok ? 'Texto copiado al portapapeles' : 'No se pudo copiar automáticamente');
+        } catch (e) {
+          showToast('No se pudo copiar automáticamente');
+        }
+        document.body.removeChild(ta);
+      }
+
       function openConfirmModal(title, message, onConfirm) {
         document.getElementById('modal-title').textContent = title;
         document.getElementById('modal-message').textContent = message;
@@ -448,10 +506,61 @@
         el.textContent = parts.length ? parts.join(' · ') : 'Turno activo';
       }
 
+      function addCustomRegalo(label, phase) {
+        const clean = (label || '').trim();
+        if (!clean) {
+          showToast('Escribe el nombre del regalo');
+          return;
+        }
+        const id = 'custom_' + Date.now();
+        state.customRegalos.push({ id, label: clean, custom: true });
+        ['apertura', 'cierre'].forEach(ph => {
+          BRANDS.forEach(b => {
+            state[ph].regalos[`${id}_${b.id}`] = '';
+          });
+        });
+        saveState();
+        renderPhase(phase);
+        showToast(`Regalo "${clean}" agregado`);
+      }
+
+      function deleteCustomRegalo(regId, phase) {
+        const item = state.customRegalos.find(r => r.id === regId);
+        if (!item) return;
+
+        const hasData = ['apertura', 'cierre'].some(ph =>
+          BRANDS.some(b => hasValue(state[ph].regalos[`${regId}_${b.id}`]))
+        );
+
+        const doDelete = () => {
+          state.customRegalos = state.customRegalos.filter(r => r.id !== regId);
+          ['apertura', 'cierre'].forEach(ph => {
+            BRANDS.forEach(b => {
+              delete state[ph].regalos[`${regId}_${b.id}`];
+            });
+          });
+          if (activeField && activeField.key.includes(regId)) closeCalculator();
+          saveState();
+          renderPhase(phase);
+          showToast('Regalo eliminado');
+        };
+
+        if (hasData) {
+          openConfirmModal(
+            'Eliminar regalo adicional',
+            `¿Eliminar "${item.label}"? También se borrarán las cantidades ingresadas en Apertura y Cierre.`,
+            doDelete
+          );
+        } else {
+          doDelete();
+        }
+      }
+
       function renderPhase(phase) {
         const container = document.getElementById(`view-${phase}`);
         const data = state[phase];
         const isCierre = phase === 'cierre';
+        const allRegalos = getAllRegalos();
 
         let totalRelojes = 0;
         let totalCorreas = 0;
@@ -654,10 +763,13 @@
             <div class="divide-y divide-obsidian-800/80">
         `;
 
-        REGALOS.forEach(item => {
+        allRegalos.forEach(item => {
           html += `
             <div class="grid grid-cols-12 gap-1.5 items-center px-3 py-2.5">
-              <div class="col-span-4 text-xs sm:text-sm font-semibold text-gray-200 leading-tight pr-1">${escapeHtml(item.label)}</div>
+              <div class="col-span-4 text-xs sm:text-sm font-semibold text-gray-200 leading-tight pr-1 flex items-center gap-1">
+                <span class="truncate">${escapeHtml(item.label)}</span>
+                ${item.custom ? `<button type="button" data-del-regalo="${item.id}|${phase}" aria-label="Eliminar regalo" class="shrink-0 text-[11px] text-red-400 hover:text-red-300 px-1 py-0.5 rounded bg-red-500/10">✕</button>` : ''}
+              </div>
               <div class="col-span-8 grid grid-cols-3 gap-1.5">
           `;
           BRANDS.forEach(b => {
@@ -665,7 +777,7 @@
             const expr = data.regalos[keyId] || '';
             const total = evaluateExpression(expr);
             const fieldKey = `${phase}.regalos.${keyId}`;
-            const apExpr = isCierre ? state.apertura.regalos[keyId] : '';
+            const apExpr = isCierre ? (state.apertura.regalos[keyId] || '') : '';
             const apRef = (isCierre && hasValue(apExpr)) ? `<span class="text-[9px] text-gray-500">Ap:${evaluateExpression(apExpr)}</span>` : '';
 
             html += `
@@ -685,7 +797,18 @@
           html += `</div></div>`;
         });
 
-        html += `</div></div>`;
+        html += `
+            </div>
+            <div class="p-3 bg-obsidian-950/70 border-t border-obsidian-800 flex items-center gap-2">
+              <input type="text" id="new-regalo-input-${phase}" placeholder="Agregar regalo adicional..." autocomplete="off"
+                class="flex-1 rounded-xl bg-obsidian-900 border border-obsidian-700 px-3 py-2 text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none focus:border-amber-500" />
+              <button type="button" data-add-regalo="${phase}"
+                class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 text-xs sm:text-sm font-bold hover:bg-amber-500/25 transition">
+                + Agregar
+              </button>
+            </div>
+          </div>
+        `;
 
         container.innerHTML = html;
 
@@ -895,37 +1018,10 @@
 
       function generateTextReport() {
         const t = computeTotals();
+        const allRegalos = getAllRegalos();
         const sections = [];
 
-        // 1. Resumen General (solo lo que sea distinto de 0)
-        const resumenLines = [];
-        if (t.apRelojes !== 0 || t.ciRelojes !== 0) {
-          const difStr = t.diffRelojes !== 0 ? ` | Dif ${t.diffRelojes > 0 ? '+' + t.diffRelojes : t.diffRelojes}` : '';
-          resumenLines.push(`• Relojes: Ap ${t.apRelojes} | Ci ${t.ciRelojes}${difStr}`);
-        }
-        if (t.apCorreas !== 0 || t.ciCorreas !== 0) {
-          const difStr = t.diffCorreas !== 0 ? ` | Dif ${t.diffCorreas > 0 ? '+' + t.diffCorreas : t.diffCorreas}` : '';
-          resumenLines.push(`• Correas: Ap ${t.apCorreas} | Ci ${t.ciCorreas}${difStr}`);
-        }
-        if (t.ventasRelojes !== 0 || t.ventasCorreas !== 0) {
-          const ventasParts = [];
-          if (t.ventasRelojes !== 0) {
-            const detail = [];
-            if (t.vTissot !== 0) detail.push(`T:${t.vTissot}`);
-            if (t.vMido !== 0) detail.push(`M:${t.vMido}`);
-            if (t.vCertina !== 0) detail.push(`C:${t.vCertina}`);
-            ventasParts.push(`Relojes ${t.ventasRelojes} (${detail.join(' ')})`);
-          }
-          if (t.ventasCorreas !== 0) {
-            ventasParts.push(`Correas ${t.ventasCorreas}`);
-          }
-          resumenLines.push(`• Ventas Unidades: ${ventasParts.join(' | ')}`);
-        }
-        if (resumenLines.length) {
-          sections.push(['⏱️ *RESUMEN GENERAL*', ...resumenLines].join('\n'));
-        }
-
-        // 2. Vitrinas (solo con valores distintos de 0 u observaciones)
+        // Vitrinas
         const vitLines = [];
         VITRINAS.forEach(v => {
           const apObj = state.apertura.vitrinas[v.id];
@@ -937,12 +1033,8 @@
           if (apVal === 0 && ciVal === 0 && !obsAp && !obsCi) return;
 
           const parts = [];
-          if (apVal !== 0) {
-            parts.push(`Ap ${/[+\-]/.test(apObj.expr) ? `${apObj.expr}=${apVal}` : apVal}`);
-          }
-          if (ciVal !== 0) {
-            parts.push(`Ci ${/[+\-]/.test(ciObj.expr) ? `${ciObj.expr}=${ciVal}` : ciVal}`);
-          }
+          if (apVal !== 0) parts.push(`Ap ${/[+\-]/.test(apObj.expr) ? `${apObj.expr}=${apVal}` : apVal}`);
+          if (ciVal !== 0) parts.push(`Ci ${/[+\-]/.test(ciObj.expr) ? `${ciObj.expr}=${ciVal}` : ciVal}`);
           const dif = ciVal - apVal;
           const difStr = dif !== 0 ? ` [Dif: ${dif > 0 ? '+' + dif : dif}]` : '';
           vitLines.push(`- ${v.label} (${v.tag}): ${parts.join(' | ')}${difStr}`);
@@ -950,14 +1042,36 @@
           if (obsCi) vitLines.push(`   Obs Ci: ${obsCi}`);
         });
         if (vitLines.length) {
-          sections.push(['⌚ *VITRINAS*', ...vitLines].join('\n'));
+          if (t.apRelojes !== 0 || t.ciRelojes !== 0) {
+            const p = [];
+            if (t.apRelojes !== 0) p.push(`Ap ${t.apRelojes}`);
+            if (t.ciRelojes !== 0) p.push(`Ci ${t.ciRelojes}`);
+            vitLines.push(`Total Relojes: ${p.join(' | ')}`);
+          }
+          if (t.apCorreas !== 0 || t.ciCorreas !== 0) {
+            const p = [];
+            if (t.apCorreas !== 0) p.push(`Ap ${t.apCorreas}`);
+            if (t.ciCorreas !== 0) p.push(`Ci ${t.ciCorreas}`);
+            vitLines.push(`Total Correas: ${p.join(' | ')}`);
+          }
+          sections.push(['VITRINAS', ...vitLines].join('\n'));
         }
 
-        // 3. Movimientos (solo registros con información real)
+        // Ventas Unidades
+        if (t.ventasRelojes !== 0 || t.ventasCorreas !== 0) {
+          const vLines = [];
+          if (t.vTissot !== 0) vLines.push(`- TISSOT: ${t.vTissot}`);
+          if (t.vMido !== 0) vLines.push(`- MIDO: ${t.vMido}`);
+          if (t.vCertina !== 0) vLines.push(`- CERTINA: ${t.vCertina}`);
+          if (t.ventasCorreas !== 0) vLines.push(`- CORREAS: ${t.ventasCorreas}`);
+          sections.push(['VENTAS UNIDADES', ...vLines].join('\n'));
+        }
+
+        // Movimientos
         const mov = state.movimientos;
         const formatTradeItems = (list) => {
           const out = [];
-          list.forEach((item, i) => {
+          list.forEach((item) => {
             const p = [];
             if (item.boleta && item.boleta.trim()) p.push(`Boleta: ${item.boleta.trim()}`);
             if (item.refEntra && item.refEntra.trim()) p.push(`Entra: ${item.refEntra.trim()}`);
@@ -970,10 +1084,10 @@
         };
 
         const devLines = formatTradeItems(mov.devoluciones);
-        if (devLines.length) sections.push(['↩️ *DEVOLUCIONES*', ...devLines].join('\n'));
+        if (devLines.length) sections.push(['DEVOLUCIONES', ...devLines].join('\n'));
 
         const camLines = formatTradeItems(mov.cambios);
-        if (camLines.length) sections.push(['🔄 *CAMBIOS*', ...camLines].join('\n'));
+        if (camLines.length) sections.push(['CAMBIOS', ...camLines].join('\n'));
 
         const recLines = [];
         mov.recepciones.forEach((r) => {
@@ -983,9 +1097,9 @@
           if (r.total && r.total.trim()) p.push(`Total: ${r.total.trim()}`);
           if (p.length) recLines.push(`${recLines.length + 1}. ${p.join(' | ')}`);
         });
-        if (recLines.length) sections.push(['📦 *RECEPCIONES*', ...recLines].join('\n'));
+        if (recLines.length) sections.push(['RECEPCIONES', ...recLines].join('\n'));
 
-        // 4. Stock Insumos (solo distinto de 0)
+        // Stock Insumos
         const insLines = [];
         INSUMOS_BRANDED.forEach(item => {
           BRANDS.forEach(b => {
@@ -1010,11 +1124,11 @@
             insLines.push(`- ${item.label}: ${p.join(' | ')}`);
           }
         });
-        if (insLines.length) sections.push(['🛍️ *STOCK INSUMOS*', ...insLines].join('\n'));
+        if (insLines.length) sections.push(['STOCK INSUMOS', ...insLines].join('\n'));
 
-        // 5. Stock Regalos (solo distinto de 0)
+        // Stock Regalos
         const regLines = [];
-        REGALOS.forEach(item => {
+        allRegalos.forEach(item => {
           BRANDS.forEach(b => {
             const k = `${item.id}_${b.id}`;
             const ap = getNumericValue(state.apertura.regalos[k]);
@@ -1027,51 +1141,52 @@
             }
           });
         });
-        if (regLines.length) sections.push(['🎁 *STOCK REGALOS*', ...regLines].join('\n'));
+        if (regLines.length) sections.push(['STOCK REGALOS', ...regLines].join('\n'));
 
-        // 6. Recordatorios
+        // Recordatorios
         if (mov.recordatorios && mov.recordatorios.trim()) {
-          sections.push(['📝 *RECORDATORIOS*', mov.recordatorios.trim()].join('\n'));
+          sections.push(['RECORDATORIOS', mov.recordatorios.trim()].join('\n'));
         }
 
-        // 7. Diferencias Finales (solo lo que tenga diferencia distinta de 0)
+        // Diferencias
         const diffLines = [];
         VITRINAS.forEach(v => {
           const d = getNumericValue(state.cierre.vitrinas[v.id].expr) - getNumericValue(state.apertura.vitrinas[v.id].expr);
-          if (d !== 0) diffLines.push(`• ${v.label} (${v.tag}): ${d > 0 ? '+' + d : d}`);
+          if (d !== 0) diffLines.push(`- ${v.label} (${v.tag}): ${d > 0 ? '+' + d : d}`);
         });
         INSUMOS_BRANDED.forEach(item => {
           BRANDS.forEach(b => {
             const k = `${item.id}_${b.id}`;
             const d = getNumericValue(state.cierre.insumos[k]) - getNumericValue(state.apertura.insumos[k]);
-            if (d !== 0) diffLines.push(`• Insumo ${item.label} (${b.label}): ${d > 0 ? '+' + d : d}`);
+            if (d !== 0) diffLines.push(`- Insumo ${item.label} (${b.label}): ${d > 0 ? '+' + d : d}`);
           });
         });
         INSUMOS_GENERAL.forEach(item => {
           const d = getNumericValue(state.cierre.insumos[item.id]) - getNumericValue(state.apertura.insumos[item.id]);
-          if (d !== 0) diffLines.push(`• Insumo ${item.label}: ${d > 0 ? '+' + d : d}`);
+          if (d !== 0) diffLines.push(`- Insumo ${item.label}: ${d > 0 ? '+' + d : d}`);
         });
-        REGALOS.forEach(item => {
+        allRegalos.forEach(item => {
           BRANDS.forEach(b => {
             const k = `${item.id}_${b.id}`;
             const d = getNumericValue(state.cierre.regalos[k]) - getNumericValue(state.apertura.regalos[k]);
-            if (d !== 0) diffLines.push(`• Regalo ${item.label} (${b.label}): ${d > 0 ? '+' + d : d}`);
+            if (d !== 0) diffLines.push(`- Regalo ${item.label} (${b.label}): ${d > 0 ? '+' + d : d}`);
           });
         });
         if (diffLines.length) {
-          sections.push(['⚠️ *DIFERENCIAS (CIERRE - APERTURA)*', ...diffLines].join('\n'));
+          sections.push(['DIFERENCIAS', ...diffLines].join('\n'));
         }
 
         if (sections.length === 0) {
-          return 'Sin información registrada aún.';
+          return 'Sin información registrada.';
         }
 
-        return ['📋 *CONTROL DE INVENTARIO*', '', sections.join('\n\n')].join('\n');
+        return sections.join('\n\n');
       }
 
       function renderDiferencias() {
         const container = document.getElementById('view-diferencias');
         const t = computeTotals();
+        const allRegalos = getAllRegalos();
 
         let html = `
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1189,7 +1304,7 @@
         html += buildTable('Stock Insumos', insRows);
 
         const regRows = [];
-        REGALOS.forEach(item => {
+        allRegalos.forEach(item => {
           BRANDS.forEach(b => {
             const k = `${item.id}_${b.id}`;
             const ap = getNumericValue(state.apertura.regalos[k]);
@@ -1234,27 +1349,8 @@
         });
 
         document.getElementById('btn-copy-report').addEventListener('click', () => {
-          const textarea = document.getElementById('report-preview');
-          const textToCopy = textarea.value;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(textToCopy)
-              .then(() => showToast('Reporte copiado al portapapeles'))
-              .catch(() => fallbackCopy(textarea));
-          } else {
-            fallbackCopy(textarea);
-          }
+          copyTextToClipboard(generateTextReport());
         });
-
-        function fallbackCopy(textarea) {
-          textarea.select();
-          textarea.setSelectionRange(0, 99999);
-          try {
-            const ok = document.execCommand('copy');
-            showToast(ok ? 'Reporte copiado al portapapeles' : 'Copia el texto manualmente');
-          } catch (e) {
-            showToast('Copia el texto manualmente');
-          }
-        }
 
         document.getElementById('btn-export-json').addEventListener('click', () => {
           const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -1329,7 +1425,7 @@
           const isCierre = parts[0] === 'cierre';
           let apRef = '';
           if (isCierre && isSmallGrid) {
-            const apExpr = state.apertura[parts[1]][parts[2]];
+            const apExpr = state.apertura[parts[1]][parts[2]] || '';
             if (hasValue(apExpr)) apRef = `<span class="text-[9px] text-gray-500">Ap:${evaluateExpression(apExpr)}</span>`;
           }
           if (hasValue(expr)) {
@@ -1367,8 +1463,8 @@
         activeField = { key, label };
         btn.classList.add('field-active');
 
-        const kb = document.getElementById('calc-keyboard');
-        kb.classList.remove('translate-y-full');
+        document.getElementById('footer-copy-bar').classList.add('translate-y-full');
+        document.getElementById('calc-keyboard').classList.remove('translate-y-full');
         document.getElementById('main-content').style.paddingBottom = '360px';
 
         updateCalcDisplay();
@@ -1382,7 +1478,8 @@
         document.querySelectorAll('.field-active').forEach(el => el.classList.remove('field-active'));
         activeField = null;
         document.getElementById('calc-keyboard').classList.add('translate-y-full');
-        document.getElementById('main-content').style.paddingBottom = '40px';
+        document.getElementById('footer-copy-bar').classList.remove('translate-y-full');
+        document.getElementById('main-content').style.paddingBottom = '96px';
       }
 
       function navigateCalcField(direction) {
@@ -1469,6 +1566,21 @@
         const calcBtn = e.target.closest('.calc-trigger');
         if (calcBtn) { openCalculatorFor(calcBtn); return; }
 
+        const addRegaloBtn = e.target.closest('[data-add-regalo]');
+        if (addRegaloBtn) {
+          const phase = addRegaloBtn.getAttribute('data-add-regalo');
+          const inp = document.getElementById(`new-regalo-input-${phase}`);
+          if (inp) addCustomRegalo(inp.value, phase);
+          return;
+        }
+
+        const delRegaloBtn = e.target.closest('[data-del-regalo]');
+        if (delRegaloBtn) {
+          const [regId, phase] = delRegaloBtn.getAttribute('data-del-regalo').split('|');
+          deleteCustomRegalo(regId, phase);
+          return;
+        }
+
         const obsToggle = e.target.closest('[data-obs-toggle]');
         if (obsToggle) {
           const id = obsToggle.getAttribute('data-obs-toggle');
@@ -1509,6 +1621,14 @@
         }
       });
 
+      document.getElementById('main-content').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target.id && e.target.id.startsWith('new-regalo-input-')) {
+          e.preventDefault();
+          const phase = e.target.id.replace('new-regalo-input-', '');
+          addCustomRegalo(e.target.value, phase);
+        }
+      });
+
       document.getElementById('main-content').addEventListener('input', (e) => {
         const obsInput = e.target.closest('[data-obs-input]');
         if (obsInput) {
@@ -1530,6 +1650,10 @@
           state.movimientos.recordatorios = e.target.value;
           saveState();
         }
+      });
+
+      document.getElementById('btn-footer-copy').addEventListener('click', () => {
+        copyTextToClipboard(generateTextReport());
       });
 
       document.getElementById('calc-keyboard').addEventListener('click', (e) => {
