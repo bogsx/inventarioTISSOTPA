@@ -1,4 +1,4 @@
-const CACHE_NAME = 'inventario-relojeria-v6';
+const CACHE_NAME = 'inventario-relojeria-v7';
 const ASSETS = [
   './',
   './index.html',
