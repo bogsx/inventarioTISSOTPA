@@ -239,9 +239,9 @@
       ];
 
       const BRANDS = [
-        { id: 'tissot', label: 'TISSOT' },
-        { id: 'mido', label: 'MIDO' },
-        { id: 'certina', label: 'CERTINA' },
+        { id: 'tissot', label: 'TISSOT', title: 'Tissot' },
+        { id: 'mido', label: 'MIDO', title: 'Mido' },
+        { id: 'certina', label: 'CERTINA', title: 'Certina' },
       ];
 
       const INSUMOS_BRANDED = [
@@ -280,20 +280,31 @@
 
       function createEmptyPhase() {
         const vitrinas = {};
-        VITRINAS.forEach(v => { vitrinas[v.id] = { expr: '', obs: '' }; });
+        VITRINAS.forEach(v => { vitrinas[v.id] = { expr: '', adic: '', obs: '' }; });
 
         const insumos = {};
+        const insumosAdic = {};
         INSUMOS_BRANDED.forEach(item => {
-          BRANDS.forEach(b => { insumos[`${item.id}_${b.id}`] = ''; });
+          BRANDS.forEach(b => {
+            insumos[`${item.id}_${b.id}`] = '';
+            insumosAdic[`${item.id}_${b.id}`] = '';
+          });
         });
-        INSUMOS_GENERAL.forEach(item => { insumos[item.id] = ''; });
+        INSUMOS_GENERAL.forEach(item => {
+          insumos[item.id] = '';
+          insumosAdic[item.id] = '';
+        });
 
         const regalos = {};
+        const regalosAdic = {};
         REGALOS.forEach(item => {
-          BRANDS.forEach(b => { regalos[`${item.id}_${b.id}`] = ''; });
+          BRANDS.forEach(b => {
+            regalos[`${item.id}_${b.id}`] = '';
+            regalosAdic[`${item.id}_${b.id}`] = '';
+          });
         });
 
-        return { vitrinas, insumos, regalos };
+        return { vitrinas, insumos, insumosAdic, regalos, regalosAdic };
       }
 
       function createEmptyState() {
@@ -351,6 +362,7 @@
           base.customRegalos.forEach(item => {
             BRANDS.forEach(b => {
               base[phase].regalos[`${item.id}_${b.id}`] = '';
+              base[phase].regalosAdic[`${item.id}_${b.id}`] = '';
             });
           });
 
@@ -361,6 +373,7 @@
                 if (src && typeof src === 'object') {
                   base[phase].vitrinas[v.id] = {
                     expr: typeof src.expr === 'string' ? src.expr : '',
+                    adic: typeof src.adic === 'string' ? src.adic : '',
                     obs: typeof src.obs === 'string' ? src.obs : ''
                   };
                 }
@@ -373,10 +386,24 @@
                 }
               });
             }
+            if (parsed[phase].insumosAdic) {
+              Object.keys(base[phase].insumosAdic).forEach(k => {
+                if (typeof parsed[phase].insumosAdic[k] === 'string') {
+                  base[phase].insumosAdic[k] = parsed[phase].insumosAdic[k];
+                }
+              });
+            }
             if (parsed[phase].regalos) {
-              Object.keys(parsed[phase].regalos).forEach(k => {
+              Object.keys(base[phase].regalos).forEach(k => {
                 if (typeof parsed[phase].regalos[k] === 'string') {
                   base[phase].regalos[k] = parsed[phase].regalos[k];
+                }
+              });
+            }
+            if (parsed[phase].regalosAdic) {
+              Object.keys(base[phase].regalosAdic).forEach(k => {
+                if (typeof parsed[phase].regalosAdic[k] === 'string') {
+                  base[phase].regalosAdic[k] = parsed[phase].regalosAdic[k];
                 }
               });
             }
@@ -430,6 +457,14 @@
 
       function hasValue(expr) {
         return typeof expr === 'string' && expr.trim().length > 0;
+      }
+
+      function formatMainAndAdic(mainExpr, adicExpr) {
+        const m = getNumericValue(mainExpr);
+        const a = getNumericValue(adicExpr);
+        if (m === 0 && a === 0) return null;
+        if (a !== 0) return `${m}+${a}`;
+        return `${m}`;
       }
 
       function escapeHtml(str) {
@@ -517,6 +552,7 @@
         ['apertura', 'cierre'].forEach(ph => {
           BRANDS.forEach(b => {
             state[ph].regalos[`${id}_${b.id}`] = '';
+            state[ph].regalosAdic[`${id}_${b.id}`] = '';
           });
         });
         saveState();
@@ -529,7 +565,10 @@
         if (!item) return;
 
         const hasData = ['apertura', 'cierre'].some(ph =>
-          BRANDS.some(b => hasValue(state[ph].regalos[`${regId}_${b.id}`]))
+          BRANDS.some(b =>
+            hasValue(state[ph].regalos[`${regId}_${b.id}`]) ||
+            hasValue(state[ph].regalosAdic[`${regId}_${b.id}`])
+          )
         );
 
         const doDelete = () => {
@@ -537,6 +576,7 @@
           ['apertura', 'cierre'].forEach(ph => {
             BRANDS.forEach(b => {
               delete state[ph].regalos[`${regId}_${b.id}`];
+              delete state[ph].regalosAdic[`${regId}_${b.id}`];
             });
           });
           if (activeField && activeField.key.includes(regId)) closeCalculator();
@@ -565,7 +605,7 @@
         let totalRelojes = 0;
         let totalCorreas = 0;
         VITRINAS.forEach(v => {
-          const val = getNumericValue(data.vitrinas[v.id].expr);
+          const val = getNumericValue(data.vitrinas[v.id].expr) + getNumericValue(data.vitrinas[v.id].adic);
           if (v.type === 'relojes') totalRelojes += val;
           else totalCorreas += val;
         });
@@ -585,12 +625,13 @@
           `;
         }
 
+        // A. VITRINAS
         html += `
           <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden shadow-lg">
             <div class="px-4 py-3 bg-obsidian-850 border-b border-obsidian-800 flex items-center justify-between">
               <div>
                 <h2 class="text-sm font-bold text-white uppercase tracking-wide">A. Vitrinas (Relojes y Correas)</h2>
-                <p class="text-[11px] text-gray-400">Toca cualquier casilla para abrir la calculadora</p>
+                <p class="text-[11px] text-gray-400">Casilla principal y casilla + adic aparte</p>
               </div>
               <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 text-[11px] font-bold uppercase">${phase}</span>
             </div>
@@ -600,16 +641,17 @@
         VITRINAS.forEach(v => {
           const item = data.vitrinas[v.id];
           const expr = item.expr || '';
+          const adic = item.adic || '';
           const total = evaluateExpression(expr);
+          const totalAdic = evaluateExpression(adic);
           const fieldKey = `${phase}.vitrinas.${v.id}`;
+          const adicKey = `${phase}.vitrinasAdic.${v.id}`;
           const isCorrea = v.type === 'correas';
 
           let refHtml = '';
           if (isCierre) {
-            const apExpr = state.apertura.vitrinas[v.id].expr;
-            if (hasValue(apExpr)) {
-              refHtml = `<span class="text-[11px] text-gray-500 font-medium">Ap: ${evaluateExpression(apExpr)}</span>`;
-            }
+            const apStr = formatMainAndAdic(state.apertura.vitrinas[v.id].expr, state.apertura.vitrinas[v.id].adic);
+            if (apStr) refHtml = `<span class="text-[11px] text-gray-500 font-medium">Ap: ${apStr}</span>`;
           }
 
           const hasObs = item.obs && item.obs.trim().length > 0;
@@ -618,7 +660,7 @@
             <div class="p-3 hover:bg-obsidian-850/40 transition">
               <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-2 flex-wrap">
+                  <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-sm font-bold text-white">${escapeHtml(v.label)}</span>
                     <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide ${isCorrea ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'}">${escapeHtml(v.tag)}</span>
                     ${refHtml}
@@ -628,11 +670,21 @@
                   <button type="button"
                     data-calc-field="${fieldKey}"
                     data-calc-label="${escapeHtml(v.label)} (${escapeHtml(v.tag)}) — ${phase.toUpperCase()}"
-                    class="calc-trigger w-36 sm:w-44 min-h-[44px] px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-right flex flex-col justify-center transition ${activeField && activeField.key === fieldKey ? 'field-active' : ''}">
+                    class="calc-trigger w-24 sm:w-32 min-h-[44px] px-2.5 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-right flex flex-col justify-center transition ${activeField && activeField.key === fieldKey ? 'field-active' : ''}">
                     ${hasValue(expr)
-                      ? `<span class="text-[11px] font-mono text-gray-400 truncate w-full text-right">${escapeHtml(expr)}</span>
+                      ? `<span class="text-[10px] font-mono text-gray-400 truncate w-full text-right">${escapeHtml(expr)}</span>
                          <span class="text-sm font-extrabold text-amber-400 leading-tight">= ${total}</span>`
                       : `<span class="text-xs text-gray-600 font-medium">0</span>`
+                    }
+                  </button>
+                  <button type="button"
+                    data-calc-field="${adicKey}"
+                    data-calc-label="${escapeHtml(v.label)} (Adicional) — ${phase.toUpperCase()}"
+                    class="calc-trigger w-16 sm:w-20 min-h-[44px] px-2 py-1 rounded-xl bg-obsidian-950 border border-dashed border-obsidian-700 text-center flex flex-col justify-center items-center transition ${activeField && activeField.key === adicKey ? 'field-active' : ''}">
+                    ${hasValue(adic)
+                      ? `<span class="text-[9px] font-mono text-gray-400 truncate max-w-full">${escapeHtml(adic)}</span>
+                         <span class="text-xs font-extrabold text-sky-400 leading-tight">+${totalAdic}</span>`
+                      : `<span class="text-[10px] text-gray-500 font-medium">+ adic</span>`
                     }
                   </button>
                   <button type="button" data-obs-toggle="${phase}_${v.id}" aria-label="Observación"
@@ -666,6 +718,7 @@
           </div>
         `;
 
+        // B. STOCK INSUMOS
         html += `
           <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden shadow-lg">
             <div class="px-4 py-3 bg-obsidian-850 border-b border-obsidian-800">
@@ -691,23 +744,37 @@
           BRANDS.forEach(b => {
             const keyId = `${item.id}_${b.id}`;
             const expr = data.insumos[keyId] || '';
+            const adic = data.insumosAdic[keyId] || '';
             const total = evaluateExpression(expr);
+            const totalAdic = evaluateExpression(adic);
             const fieldKey = `${phase}.insumos.${keyId}`;
-            const apExpr = isCierre ? state.apertura.insumos[keyId] : '';
-            const apRef = (isCierre && hasValue(apExpr)) ? `<span class="text-[9px] text-gray-500">Ap:${evaluateExpression(apExpr)}</span>` : '';
+            const adicKey = `${phase}.insumosAdic.${keyId}`;
+            const apStr = isCierre ? formatMainAndAdic(state.apertura.insumos[keyId], state.apertura.insumosAdic[keyId]) : null;
+            const apRef = apStr ? `<span class="text-[9px] text-gray-500">Ap:${apStr}</span>` : '';
 
             html += `
-              <button type="button"
-                data-calc-field="${fieldKey}"
-                data-calc-label="${escapeHtml(item.label)} (${b.label}) — ${phase.toUpperCase()}"
-                class="calc-trigger min-h-[44px] px-1.5 py-1 rounded-xl bg-obsidian-950 border border-obsidian-700 flex flex-col items-center justify-center transition ${activeField && activeField.key === fieldKey ? 'field-active' : ''}">
-                ${hasValue(expr)
-                  ? `<span class="text-[10px] font-mono text-gray-400 truncate max-w-full">${escapeHtml(expr)}</span>
-                     <span class="text-xs font-extrabold text-amber-400 leading-tight">= ${total}</span>`
-                  : `<span class="text-xs text-gray-600">-</span>`
-                }
-                ${apRef}
-              </button>
+              <div class="flex flex-col gap-1">
+                <button type="button"
+                  data-calc-field="${fieldKey}"
+                  data-calc-label="${escapeHtml(item.label)} (${b.label}) — ${phase.toUpperCase()}"
+                  class="calc-trigger min-h-[40px] px-1.5 py-1 rounded-xl bg-obsidian-950 border border-obsidian-700 flex flex-col items-center justify-center transition ${activeField && activeField.key === fieldKey ? 'field-active' : ''}">
+                  ${hasValue(expr)
+                    ? `<span class="text-[10px] font-mono text-gray-400 truncate max-w-full">${escapeHtml(expr)}</span>
+                       <span class="text-xs font-extrabold text-amber-400 leading-tight">= ${total}</span>`
+                    : `<span class="text-xs text-gray-600">-</span>`
+                  }
+                  ${apRef}
+                </button>
+                <button type="button"
+                  data-calc-field="${adicKey}"
+                  data-calc-label="${escapeHtml(item.label)} (${b.label} Adicional) — ${phase.toUpperCase()}"
+                  class="calc-trigger min-h-[26px] px-1 py-0.5 rounded-lg bg-obsidian-950/70 border border-dashed border-obsidian-700 flex items-center justify-center transition ${activeField && activeField.key === adicKey ? 'field-active' : ''}">
+                  ${hasValue(adic)
+                    ? `<span class="text-[10px] font-extrabold text-sky-400 leading-tight">+${totalAdic}</span>`
+                    : `<span class="text-[9px] text-gray-500">+ adic</span>`
+                  }
+                </button>
+              </div>
             `;
           });
           html += `</div></div>`;
@@ -723,30 +790,46 @@
 
         INSUMOS_GENERAL.forEach(item => {
           const expr = data.insumos[item.id] || '';
+          const adic = data.insumosAdic[item.id] || '';
           const total = evaluateExpression(expr);
+          const totalAdic = evaluateExpression(adic);
           const fieldKey = `${phase}.insumos.${item.id}`;
-          const apExpr = isCierre ? state.apertura.insumos[item.id] : '';
-          const apRef = (isCierre && hasValue(apExpr)) ? `<span class="text-[11px] text-gray-500 ml-2">Ap: ${evaluateExpression(apExpr)}</span>` : '';
+          const adicKey = `${phase}.insumosAdic.${item.id}`;
+          const apStr = isCierre ? formatMainAndAdic(state.apertura.insumos[item.id], state.apertura.insumosAdic[item.id]) : null;
+          const apRef = apStr ? `<span class="text-[11px] text-gray-500 ml-2">Ap: ${apStr}</span>` : '';
 
           html += `
             <div class="flex items-center justify-between gap-2 px-3 py-2.5">
               <div class="text-xs sm:text-sm font-semibold text-gray-200">${escapeHtml(item.label)}${apRef}</div>
-              <button type="button"
-                data-calc-field="${fieldKey}"
-                data-calc-label="${escapeHtml(item.label)} — ${phase.toUpperCase()}"
-                class="calc-trigger w-36 sm:w-44 min-h-[44px] px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 flex flex-col items-end justify-center transition ${activeField && activeField.key === fieldKey ? 'field-active' : ''}">
-                ${hasValue(expr)
-                  ? `<span class="text-[11px] font-mono text-gray-400 truncate max-w-full">${escapeHtml(expr)}</span>
-                     <span class="text-sm font-extrabold text-amber-400 leading-tight">= ${total}</span>`
-                  : `<span class="text-xs text-gray-600">0</span>`
-                }
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button"
+                  data-calc-field="${fieldKey}"
+                  data-calc-label="${escapeHtml(item.label)} — ${phase.toUpperCase()}"
+                  class="calc-trigger w-24 sm:w-32 min-h-[44px] px-2.5 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 flex flex-col items-end justify-center transition ${activeField && activeField.key === fieldKey ? 'field-active' : ''}">
+                  ${hasValue(expr)
+                    ? `<span class="text-[10px] font-mono text-gray-400 truncate max-w-full">${escapeHtml(expr)}</span>
+                       <span class="text-sm font-extrabold text-amber-400 leading-tight">= ${total}</span>`
+                    : `<span class="text-xs text-gray-600">0</span>`
+                  }
+                </button>
+                <button type="button"
+                  data-calc-field="${adicKey}"
+                  data-calc-label="${escapeHtml(item.label)} (Adicional) — ${phase.toUpperCase()}"
+                  class="calc-trigger w-16 sm:w-20 min-h-[44px] px-2 py-1 rounded-xl bg-obsidian-950 border border-dashed border-obsidian-700 flex flex-col items-center justify-center transition ${activeField && activeField.key === adicKey ? 'field-active' : ''}">
+                  ${hasValue(adic)
+                    ? `<span class="text-[9px] font-mono text-gray-400 truncate max-w-full">${escapeHtml(adic)}</span>
+                       <span class="text-xs font-extrabold text-sky-400 leading-tight">+${totalAdic}</span>`
+                    : `<span class="text-[10px] text-gray-500">+ adic</span>`
+                  }
+                </button>
+              </div>
             </div>
           `;
         });
 
         html += `</div></div>`;
 
+        // C. STOCK REGALOS
         html += `
           <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden shadow-lg">
             <div class="px-4 py-3 bg-obsidian-850 border-b border-obsidian-800">
@@ -775,23 +858,37 @@
           BRANDS.forEach(b => {
             const keyId = `${item.id}_${b.id}`;
             const expr = data.regalos[keyId] || '';
+            const adic = data.regalosAdic[keyId] || '';
             const total = evaluateExpression(expr);
+            const totalAdic = evaluateExpression(adic);
             const fieldKey = `${phase}.regalos.${keyId}`;
-            const apExpr = isCierre ? (state.apertura.regalos[keyId] || '') : '';
-            const apRef = (isCierre && hasValue(apExpr)) ? `<span class="text-[9px] text-gray-500">Ap:${evaluateExpression(apExpr)}</span>` : '';
+            const adicKey = `${phase}.regalosAdic.${keyId}`;
+            const apStr = isCierre ? formatMainAndAdic(state.apertura.regalos[keyId] || '', state.apertura.regalosAdic[keyId] || '') : null;
+            const apRef = apStr ? `<span class="text-[9px] text-gray-500">Ap:${apStr}</span>` : '';
 
             html += `
-              <button type="button"
-                data-calc-field="${fieldKey}"
-                data-calc-label="${escapeHtml(item.label)} (${b.label}) — ${phase.toUpperCase()}"
-                class="calc-trigger min-h-[44px] px-1.5 py-1 rounded-xl bg-obsidian-950 border border-obsidian-700 flex flex-col items-center justify-center transition ${activeField && activeField.key === fieldKey ? 'field-active' : ''}">
-                ${hasValue(expr)
-                  ? `<span class="text-[10px] font-mono text-gray-400 truncate max-w-full">${escapeHtml(expr)}</span>
-                     <span class="text-xs font-extrabold text-amber-400 leading-tight">= ${total}</span>`
-                  : `<span class="text-xs text-gray-600">-</span>`
-                }
-                ${apRef}
-              </button>
+              <div class="flex flex-col gap-1">
+                <button type="button"
+                  data-calc-field="${fieldKey}"
+                  data-calc-label="${escapeHtml(item.label)} (${b.label}) — ${phase.toUpperCase()}"
+                  class="calc-trigger min-h-[40px] px-1.5 py-1 rounded-xl bg-obsidian-950 border border-obsidian-700 flex flex-col items-center justify-center transition ${activeField && activeField.key === fieldKey ? 'field-active' : ''}">
+                  ${hasValue(expr)
+                    ? `<span class="text-[10px] font-mono text-gray-400 truncate max-w-full">${escapeHtml(expr)}</span>
+                       <span class="text-xs font-extrabold text-amber-400 leading-tight">= ${total}</span>`
+                    : `<span class="text-xs text-gray-600">-</span>`
+                  }
+                  ${apRef}
+                </button>
+                <button type="button"
+                  data-calc-field="${adicKey}"
+                  data-calc-label="${escapeHtml(item.label)} (${b.label} Adicional) — ${phase.toUpperCase()}"
+                  class="calc-trigger min-h-[26px] px-1 py-0.5 rounded-lg bg-obsidian-950/70 border border-dashed border-obsidian-700 flex items-center justify-center transition ${activeField && activeField.key === adicKey ? 'field-active' : ''}">
+                  ${hasValue(adic)
+                    ? `<span class="text-[10px] font-extrabold text-sky-400 leading-tight">+${totalAdic}</span>`
+                    : `<span class="text-[9px] text-gray-500">+ adic</span>`
+                  }
+                </button>
+              </div>
             `;
           });
           html += `</div></div>`;
@@ -818,7 +915,7 @@
             btnCopy.addEventListener('click', () => {
               openConfirmModal(
                 'Copiar Apertura a Cierre',
-                'Esto copiará todas las cantidades y fórmulas de Apertura hacia Cierre, reemplazando los valores actuales de Cierre. ¿Deseas continuar?',
+                'Esto copiará todas las cantidades y adicionales de Apertura hacia Cierre, reemplazando los valores actuales de Cierre. ¿Deseas continuar?',
                 () => {
                   state.cierre = JSON.parse(JSON.stringify(state.apertura));
                   saveState();
@@ -993,8 +1090,8 @@
       function computeTotals() {
         let apRelojes = 0, ciRelojes = 0, apCorreas = 0, ciCorreas = 0;
         VITRINAS.forEach(v => {
-          const ap = getNumericValue(state.apertura.vitrinas[v.id].expr);
-          const ci = getNumericValue(state.cierre.vitrinas[v.id].expr);
+          const ap = getNumericValue(state.apertura.vitrinas[v.id].expr) + getNumericValue(state.apertura.vitrinas[v.id].adic);
+          const ci = getNumericValue(state.cierre.vitrinas[v.id].expr) + getNumericValue(state.cierre.vitrinas[v.id].adic);
           if (v.type === 'relojes') {
             apRelojes += ap;
             ciRelojes += ci;
@@ -1016,164 +1113,171 @@
         };
       }
 
+      function buildPhaseReport(phaseData) {
+        const allRegalos = getAllRegalos();
+        const blocks = [];
+
+        // 1. Vitrinas
+        const vitLines = [];
+        let totRelojes = 0;
+        let totCorreas = 0;
+        VITRINAS.forEach(v => {
+          const obj = phaseData.vitrinas[v.id];
+          const valStr = formatMainAndAdic(obj.expr, obj.adic);
+          const obs = obj.obs ? obj.obs.trim() : '';
+          if (!valStr && !obs) return;
+
+          const total = getNumericValue(obj.expr) + getNumericValue(obj.adic);
+          if (v.type === 'relojes') totRelojes += total;
+          else totCorreas += total;
+
+          vitLines.push(`${v.label} ${valStr || '0'}${obs ? ` (${obs})` : ''}`);
+        });
+        if (vitLines.length) {
+          if (totRelojes !== 0) vitLines.push(`Total Relojes ${totRelojes}`);
+          if (totCorreas !== 0) vitLines.push(`Total Correas ${totCorreas}`);
+          blocks.push(['*Vitrinas*', ...vitLines].join('\n'));
+        }
+
+        // 2. Stock Insumos agrupado por marca en orden: Tissot -> Mido -> Certina
+        BRANDS.forEach(b => {
+          const lines = [];
+          INSUMOS_BRANDED.forEach(item => {
+            const k = `${item.id}_${b.id}`;
+            const valStr = formatMainAndAdic(phaseData.insumos[k], phaseData.insumosAdic[k]);
+            if (valStr) lines.push(`${item.label} ${valStr}`);
+          });
+          if (lines.length) {
+            blocks.push([`*${b.title}*`, ...lines].join('\n'));
+          }
+        });
+
+        // Insumos Generales
+        const genLines = [];
+        INSUMOS_GENERAL.forEach(item => {
+          const valStr = formatMainAndAdic(phaseData.insumos[item.id], phaseData.insumosAdic[item.id]);
+          if (valStr) genLines.push(`${item.label} ${valStr}`);
+        });
+        if (genLines.length) {
+          blocks.push(['*Insumos generales*', ...genLines].join('\n'));
+        }
+
+        // 3. Stock Regalos agrupado por marca en orden: Tissot -> Mido -> Certina
+        BRANDS.forEach(b => {
+          const lines = [];
+          allRegalos.forEach(item => {
+            const k = `${item.id}_${b.id}`;
+            const valStr = formatMainAndAdic(phaseData.regalos[k], phaseData.regalosAdic[k]);
+            if (valStr) lines.push(`${item.label} ${valStr}`);
+          });
+          if (lines.length) {
+            blocks.push([`*Regalos ${b.title}*`, ...lines].join('\n'));
+          }
+        });
+
+        return blocks;
+      }
+
       function generateTextReport() {
         const t = computeTotals();
         const allRegalos = getAllRegalos();
         const sections = [];
 
-        // Vitrinas
-        const vitLines = [];
-        VITRINAS.forEach(v => {
-          const apObj = state.apertura.vitrinas[v.id];
-          const ciObj = state.cierre.vitrinas[v.id];
-          const apVal = getNumericValue(apObj.expr);
-          const ciVal = getNumericValue(ciObj.expr);
-          const obsAp = apObj.obs ? apObj.obs.trim() : '';
-          const obsCi = ciObj.obs ? ciObj.obs.trim() : '';
-          if (apVal === 0 && ciVal === 0 && !obsAp && !obsCi) return;
+        const apBlocks = buildPhaseReport(state.apertura);
+        const ciBlocks = buildPhaseReport(state.cierre);
+        const bothPhases = apBlocks.length > 0 && ciBlocks.length > 0;
 
-          const parts = [];
-          if (apVal !== 0) parts.push(`Ap ${/[+\-]/.test(apObj.expr) ? `${apObj.expr}=${apVal}` : apVal}`);
-          if (ciVal !== 0) parts.push(`Ci ${/[+\-]/.test(ciObj.expr) ? `${ciObj.expr}=${ciVal}` : ciVal}`);
-          const dif = ciVal - apVal;
-          const difStr = dif !== 0 ? ` [Dif: ${dif > 0 ? '+' + dif : dif}]` : '';
-          vitLines.push(`- ${v.label} (${v.tag}): ${parts.join(' | ')}${difStr}`);
-          if (obsAp) vitLines.push(`   Obs Ap: ${obsAp}`);
-          if (obsCi) vitLines.push(`   Obs Ci: ${obsCi}`);
-        });
-        if (vitLines.length) {
-          if (t.apRelojes !== 0 || t.ciRelojes !== 0) {
-            const p = [];
-            if (t.apRelojes !== 0) p.push(`Ap ${t.apRelojes}`);
-            if (t.ciRelojes !== 0) p.push(`Ci ${t.ciRelojes}`);
-            vitLines.push(`Total Relojes: ${p.join(' | ')}`);
-          }
-          if (t.apCorreas !== 0 || t.ciCorreas !== 0) {
-            const p = [];
-            if (t.apCorreas !== 0) p.push(`Ap ${t.apCorreas}`);
-            if (t.ciCorreas !== 0) p.push(`Ci ${t.ciCorreas}`);
-            vitLines.push(`Total Correas: ${p.join(' | ')}`);
-          }
-          sections.push(['VITRINAS', ...vitLines].join('\n'));
+        if (apBlocks.length) {
+          sections.push(bothPhases ? '*APERTURA*\n\n' + apBlocks.join('\n\n') : apBlocks.join('\n\n'));
         }
 
-        // Ventas Unidades
+        const mov = state.movimientos;
+        const movBlocks = [];
+
         if (t.ventasRelojes !== 0 || t.ventasCorreas !== 0) {
           const vLines = [];
-          if (t.vTissot !== 0) vLines.push(`- TISSOT: ${t.vTissot}`);
-          if (t.vMido !== 0) vLines.push(`- MIDO: ${t.vMido}`);
-          if (t.vCertina !== 0) vLines.push(`- CERTINA: ${t.vCertina}`);
-          if (t.ventasCorreas !== 0) vLines.push(`- CORREAS: ${t.ventasCorreas}`);
-          sections.push(['VENTAS UNIDADES', ...vLines].join('\n'));
+          if (t.vTissot !== 0) vLines.push(`Tissot ${t.vTissot}`);
+          if (t.vMido !== 0) vLines.push(`Mido ${t.vMido}`);
+          if (t.vCertina !== 0) vLines.push(`Certina ${t.vCertina}`);
+          if (t.ventasCorreas !== 0) vLines.push(`Correas ${t.ventasCorreas}`);
+          movBlocks.push(['*Ventas*', ...vLines].join('\n'));
         }
 
-        // Movimientos
-        const mov = state.movimientos;
         const formatTradeItems = (list) => {
           const out = [];
           list.forEach((item) => {
             const p = [];
-            if (item.boleta && item.boleta.trim()) p.push(`Boleta: ${item.boleta.trim()}`);
-            if (item.refEntra && item.refEntra.trim()) p.push(`Entra: ${item.refEntra.trim()}`);
+            if (item.boleta && item.boleta.trim()) p.push(`Boleta ${item.boleta.trim()}`);
+            if (item.refEntra && item.refEntra.trim()) p.push(`Entra ${item.refEntra.trim()}`);
             if (item.precioEntra && item.precioEntra.trim()) p.push(`$${item.precioEntra.trim()}`);
             if (item.unidadEntra && item.unidadEntra.trim()) p.push(`u:${item.unidadEntra.trim()}`);
-            if (item.refSale && item.refSale.trim()) p.push(`Sale: ${item.refSale.trim()}`);
-            if (p.length) out.push(`${out.length + 1}. ${p.join(' | ')}`);
+            if (item.refSale && item.refSale.trim()) p.push(`Sale ${item.refSale.trim()}`);
+            if (p.length) out.push(p.join(' | '));
           });
           return out;
         };
 
         const devLines = formatTradeItems(mov.devoluciones);
-        if (devLines.length) sections.push(['DEVOLUCIONES', ...devLines].join('\n'));
+        if (devLines.length) movBlocks.push(['*Devoluciones*', ...devLines].join('\n'));
 
         const camLines = formatTradeItems(mov.cambios);
-        if (camLines.length) sections.push(['CAMBIOS', ...camLines].join('\n'));
+        if (camLines.length) movBlocks.push(['*Cambios*', ...camLines].join('\n'));
 
         const recLines = [];
         mov.recepciones.forEach((r) => {
           const p = [];
-          if (r.guia && r.guia.trim()) p.push(`Guía: ${r.guia.trim()}`);
-          if (r.entra && r.entra.trim()) p.push(`Entra: ${r.entra.trim()}`);
-          if (r.total && r.total.trim()) p.push(`Total: ${r.total.trim()}`);
-          if (p.length) recLines.push(`${recLines.length + 1}. ${p.join(' | ')}`);
+          if (r.guia && r.guia.trim()) p.push(`Guía ${r.guia.trim()}`);
+          if (r.entra && r.entra.trim()) p.push(`Entra ${r.entra.trim()}`);
+          if (r.total && r.total.trim()) p.push(`Total ${r.total.trim()}`);
+          if (p.length) recLines.push(p.join(' | '));
         });
-        if (recLines.length) sections.push(['RECEPCIONES', ...recLines].join('\n'));
+        if (recLines.length) movBlocks.push(['*Recepciones*', ...recLines].join('\n'));
 
-        // Stock Insumos
-        const insLines = [];
-        INSUMOS_BRANDED.forEach(item => {
-          BRANDS.forEach(b => {
-            const k = `${item.id}_${b.id}`;
-            const ap = getNumericValue(state.apertura.insumos[k]);
-            const ci = getNumericValue(state.cierre.insumos[k]);
-            if (ap !== 0 || ci !== 0) {
-              const p = [];
-              if (ap !== 0) p.push(`Ap ${ap}`);
-              if (ci !== 0) p.push(`Ci ${ci}`);
-              insLines.push(`- ${item.label} (${b.label}): ${p.join(' | ')}`);
-            }
-          });
-        });
-        INSUMOS_GENERAL.forEach(item => {
-          const ap = getNumericValue(state.apertura.insumos[item.id]);
-          const ci = getNumericValue(state.cierre.insumos[item.id]);
-          if (ap !== 0 || ci !== 0) {
-            const p = [];
-            if (ap !== 0) p.push(`Ap ${ap}`);
-            if (ci !== 0) p.push(`Ci ${ci}`);
-            insLines.push(`- ${item.label}: ${p.join(' | ')}`);
-          }
-        });
-        if (insLines.length) sections.push(['STOCK INSUMOS', ...insLines].join('\n'));
-
-        // Stock Regalos
-        const regLines = [];
-        allRegalos.forEach(item => {
-          BRANDS.forEach(b => {
-            const k = `${item.id}_${b.id}`;
-            const ap = getNumericValue(state.apertura.regalos[k]);
-            const ci = getNumericValue(state.cierre.regalos[k]);
-            if (ap !== 0 || ci !== 0) {
-              const p = [];
-              if (ap !== 0) p.push(`Ap ${ap}`);
-              if (ci !== 0) p.push(`Ci ${ci}`);
-              regLines.push(`- ${item.label} (${b.label}): ${p.join(' | ')}`);
-            }
-          });
-        });
-        if (regLines.length) sections.push(['STOCK REGALOS', ...regLines].join('\n'));
-
-        // Recordatorios
         if (mov.recordatorios && mov.recordatorios.trim()) {
-          sections.push(['RECORDATORIOS', mov.recordatorios.trim()].join('\n'));
+          movBlocks.push(['*Recordatorios*', mov.recordatorios.trim()].join('\n'));
         }
 
-        // Diferencias
-        const diffLines = [];
-        VITRINAS.forEach(v => {
-          const d = getNumericValue(state.cierre.vitrinas[v.id].expr) - getNumericValue(state.apertura.vitrinas[v.id].expr);
-          if (d !== 0) diffLines.push(`- ${v.label} (${v.tag}): ${d > 0 ? '+' + d : d}`);
-        });
-        INSUMOS_BRANDED.forEach(item => {
-          BRANDS.forEach(b => {
-            const k = `${item.id}_${b.id}`;
-            const d = getNumericValue(state.cierre.insumos[k]) - getNumericValue(state.apertura.insumos[k]);
-            if (d !== 0) diffLines.push(`- Insumo ${item.label} (${b.label}): ${d > 0 ? '+' + d : d}`);
+        if (movBlocks.length) sections.push(movBlocks.join('\n\n'));
+
+        if (ciBlocks.length) {
+          sections.push(bothPhases ? '*CIERRE*\n\n' + ciBlocks.join('\n\n') : ciBlocks.join('\n\n'));
+        }
+
+        if (bothPhases) {
+          const diffLines = [];
+          VITRINAS.forEach(v => {
+            const ap = getNumericValue(state.apertura.vitrinas[v.id].expr) + getNumericValue(state.apertura.vitrinas[v.id].adic);
+            const ci = getNumericValue(state.cierre.vitrinas[v.id].expr) + getNumericValue(state.cierre.vitrinas[v.id].adic);
+            const d = ci - ap;
+            if (d !== 0) diffLines.push(`${v.label} ${d > 0 ? '+' + d : d}`);
           });
-        });
-        INSUMOS_GENERAL.forEach(item => {
-          const d = getNumericValue(state.cierre.insumos[item.id]) - getNumericValue(state.apertura.insumos[item.id]);
-          if (d !== 0) diffLines.push(`- Insumo ${item.label}: ${d > 0 ? '+' + d : d}`);
-        });
-        allRegalos.forEach(item => {
           BRANDS.forEach(b => {
-            const k = `${item.id}_${b.id}`;
-            const d = getNumericValue(state.cierre.regalos[k]) - getNumericValue(state.apertura.regalos[k]);
-            if (d !== 0) diffLines.push(`- Regalo ${item.label} (${b.label}): ${d > 0 ? '+' + d : d}`);
+            INSUMOS_BRANDED.forEach(item => {
+              const k = `${item.id}_${b.id}`;
+              const ap = getNumericValue(state.apertura.insumos[k]) + getNumericValue(state.apertura.insumosAdic[k]);
+              const ci = getNumericValue(state.cierre.insumos[k]) + getNumericValue(state.cierre.insumosAdic[k]);
+              const d = ci - ap;
+              if (d !== 0) diffLines.push(`${item.label} ${b.title} ${d > 0 ? '+' + d : d}`);
+            });
           });
-        });
-        if (diffLines.length) {
-          sections.push(['DIFERENCIAS', ...diffLines].join('\n'));
+          INSUMOS_GENERAL.forEach(item => {
+            const ap = getNumericValue(state.apertura.insumos[item.id]) + getNumericValue(state.apertura.insumosAdic[item.id]);
+            const ci = getNumericValue(state.cierre.insumos[item.id]) + getNumericValue(state.cierre.insumosAdic[item.id]);
+            const d = ci - ap;
+            if (d !== 0) diffLines.push(`${item.label} ${d > 0 ? '+' + d : d}`);
+          });
+          BRANDS.forEach(b => {
+            allRegalos.forEach(item => {
+              const k = `${item.id}_${b.id}`;
+              const ap = getNumericValue(state.apertura.regalos[k]) + getNumericValue(state.apertura.regalosAdic[k]);
+              const ci = getNumericValue(state.cierre.regalos[k]) + getNumericValue(state.cierre.regalosAdic[k]);
+              const d = ci - ap;
+              if (d !== 0) diffLines.push(`Regalo ${item.label} ${b.title} ${d > 0 ? '+' + d : d}`);
+            });
+          });
+          if (diffLines.length) {
+            sections.push(['*DIFERENCIAS*', ...diffLines].join('\n'));
+          }
         }
 
         if (sections.length === 0) {
@@ -1270,8 +1374,8 @@
             tbl += `
               <tr>
                 <td class="py-2 px-3 font-medium text-gray-200">${escapeHtml(r.name)}</td>
-                <td class="py-2 px-2 text-right text-gray-400 font-mono">${r.ap}</td>
-                <td class="py-2 px-2 text-right text-white font-mono font-semibold">${r.ci}</td>
+                <td class="py-2 px-2 text-right text-gray-400 font-mono">${r.apLabel}</td>
+                <td class="py-2 px-2 text-right text-white font-mono font-semibold">${r.ciLabel}</td>
                 <td class="py-2 px-3 text-right">${formatDiffBadge(r.diff)}</td>
               </tr>
             `;
@@ -1281,9 +1385,14 @@
         };
 
         const vitRows = VITRINAS.map(v => {
-          const ap = getNumericValue(state.apertura.vitrinas[v.id].expr);
-          const ci = getNumericValue(state.cierre.vitrinas[v.id].expr);
-          return { name: `${v.label} (${v.tag})`, ap, ci, diff: ci - ap };
+          const ap = getNumericValue(state.apertura.vitrinas[v.id].expr) + getNumericValue(state.apertura.vitrinas[v.id].adic);
+          const ci = getNumericValue(state.cierre.vitrinas[v.id].expr) + getNumericValue(state.cierre.vitrinas[v.id].adic);
+          return {
+            name: `${v.label} (${v.tag})`,
+            apLabel: formatMainAndAdic(state.apertura.vitrinas[v.id].expr, state.apertura.vitrinas[v.id].adic) || '0',
+            ciLabel: formatMainAndAdic(state.cierre.vitrinas[v.id].expr, state.cierre.vitrinas[v.id].adic) || '0',
+            diff: ci - ap
+          };
         });
         html += buildTable('Vitrinas (Relojes y Correas)', vitRows);
 
@@ -1291,15 +1400,25 @@
         INSUMOS_BRANDED.forEach(item => {
           BRANDS.forEach(b => {
             const k = `${item.id}_${b.id}`;
-            const ap = getNumericValue(state.apertura.insumos[k]);
-            const ci = getNumericValue(state.cierre.insumos[k]);
-            insRows.push({ name: `${item.label} — ${b.label}`, ap, ci, diff: ci - ap });
+            const ap = getNumericValue(state.apertura.insumos[k]) + getNumericValue(state.apertura.insumosAdic[k]);
+            const ci = getNumericValue(state.cierre.insumos[k]) + getNumericValue(state.cierre.insumosAdic[k]);
+            insRows.push({
+              name: `${item.label} — ${b.label}`,
+              apLabel: formatMainAndAdic(state.apertura.insumos[k], state.apertura.insumosAdic[k]) || '0',
+              ciLabel: formatMainAndAdic(state.cierre.insumos[k], state.cierre.insumosAdic[k]) || '0',
+              diff: ci - ap
+            });
           });
         });
         INSUMOS_GENERAL.forEach(item => {
-          const ap = getNumericValue(state.apertura.insumos[item.id]);
-          const ci = getNumericValue(state.cierre.insumos[item.id]);
-          insRows.push({ name: item.label, ap, ci, diff: ci - ap });
+          const ap = getNumericValue(state.apertura.insumos[item.id]) + getNumericValue(state.apertura.insumosAdic[item.id]);
+          const ci = getNumericValue(state.cierre.insumos[item.id]) + getNumericValue(state.cierre.insumosAdic[item.id]);
+          insRows.push({
+            name: item.label,
+            apLabel: formatMainAndAdic(state.apertura.insumos[item.id], state.apertura.insumosAdic[item.id]) || '0',
+            ciLabel: formatMainAndAdic(state.cierre.insumos[item.id], state.cierre.insumosAdic[item.id]) || '0',
+            diff: ci - ap
+          });
         });
         html += buildTable('Stock Insumos', insRows);
 
@@ -1307,9 +1426,14 @@
         allRegalos.forEach(item => {
           BRANDS.forEach(b => {
             const k = `${item.id}_${b.id}`;
-            const ap = getNumericValue(state.apertura.regalos[k]);
-            const ci = getNumericValue(state.cierre.regalos[k]);
-            regRows.push({ name: `${item.label} — ${b.label}`, ap, ci, diff: ci - ap });
+            const ap = getNumericValue(state.apertura.regalos[k]) + getNumericValue(state.apertura.regalosAdic[k]);
+            const ci = getNumericValue(state.cierre.regalos[k]) + getNumericValue(state.cierre.regalosAdic[k]);
+            regRows.push({
+              name: `${item.label} — ${b.label}`,
+              apLabel: formatMainAndAdic(state.apertura.regalos[k], state.apertura.regalosAdic[k]) || '0',
+              ciLabel: formatMainAndAdic(state.cierre.regalos[k], state.cierre.regalosAdic[k]) || '0',
+              diff: ci - ap
+            });
           });
         });
         html += buildTable('Stock Regalos', regRows);
@@ -1390,6 +1514,7 @@
         if (parts[0] === 'apertura' || parts[0] === 'cierre') {
           const phase = parts[0], sec = parts[1], id = parts[2];
           if (sec === 'vitrinas') return state[phase].vitrinas[id].expr || '';
+          if (sec === 'vitrinasAdic') return state[phase].vitrinas[id].adic || '';
           return state[phase][sec][id] || '';
         }
         if (parts[0] === 'movimientos' && parts[1] === 'ventas') {
@@ -1403,6 +1528,7 @@
         if (parts[0] === 'apertura' || parts[0] === 'cierre') {
           const phase = parts[0], sec = parts[1], id = parts[2];
           if (sec === 'vitrinas') state[phase].vitrinas[id].expr = val;
+          else if (sec === 'vitrinasAdic') state[phase].vitrinas[id].adic = val;
           else state[phase][sec][id] = val;
         } else if (parts[0] === 'movimientos' && parts[1] === 'ventas') {
           state.movimientos.ventas[parts[2]] = val;
@@ -1421,30 +1547,45 @@
         const btn = document.querySelector(`[data-calc-field="${activeField.key}"]`);
         if (btn) {
           const parts = activeField.key.split('.');
-          const isSmallGrid = (parts[1] === 'insumos' && !INSUMOS_GENERAL.some(g => g.id === parts[2])) || parts[1] === 'regalos';
+          const isAdic = parts[1].endsWith('Adic');
+          const isSmallGrid = (parts[1].startsWith('insumos') && !INSUMOS_GENERAL.some(g => g.id === parts[2])) || parts[1].startsWith('regalos');
           const isCierre = parts[0] === 'cierre';
-          let apRef = '';
-          if (isCierre && isSmallGrid) {
-            const apExpr = state.apertura[parts[1]][parts[2]] || '';
-            if (hasValue(apExpr)) apRef = `<span class="text-[9px] text-gray-500">Ap:${evaluateExpression(apExpr)}</span>`;
-          }
-          if (hasValue(expr)) {
-            btn.innerHTML = isSmallGrid
-              ? `<span class="text-[10px] font-mono text-gray-400 truncate max-w-full">${escapeHtml(expr)}</span>
-                 <span class="text-xs font-extrabold text-amber-400 leading-tight">= ${total}</span>${apRef}`
-              : `<span class="text-[11px] font-mono text-gray-400 truncate w-full text-right">${escapeHtml(expr)}</span>
-                 <span class="text-sm font-extrabold text-amber-400 leading-tight">= ${total}</span>`;
+
+          if (isAdic) {
+            if (isSmallGrid) {
+              btn.innerHTML = hasValue(expr)
+                ? `<span class="text-[10px] font-extrabold text-sky-400 leading-tight">+${total}</span>`
+                : `<span class="text-[9px] text-gray-500">+ adic</span>`;
+            } else {
+              btn.innerHTML = hasValue(expr)
+                ? `<span class="text-[9px] font-mono text-gray-400 truncate max-w-full">${escapeHtml(expr)}</span>
+                   <span class="text-xs font-extrabold text-sky-400 leading-tight">+${total}</span>`
+                : `<span class="text-[10px] text-gray-500">+ adic</span>`;
+            }
           } else {
-            btn.innerHTML = isSmallGrid
-              ? `<span class="text-xs text-gray-600">-</span>${apRef}`
-              : `<span class="text-xs text-gray-600">0</span>`;
+            let apRef = '';
+            if (isCierre && isSmallGrid) {
+              const apStr = formatMainAndAdic(state.apertura[parts[1]][parts[2]] || '', state.apertura[parts[1] + 'Adic'][parts[2]] || '');
+              if (apStr) apRef = `<span class="text-[9px] text-gray-500">Ap:${apStr}</span>`;
+            }
+            if (hasValue(expr)) {
+              btn.innerHTML = isSmallGrid
+                ? `<span class="text-[10px] font-mono text-gray-400 truncate max-w-full">${escapeHtml(expr)}</span>
+                   <span class="text-xs font-extrabold text-amber-400 leading-tight">= ${total}</span>${apRef}`
+                : `<span class="text-[10px] font-mono text-gray-400 truncate w-full text-right">${escapeHtml(expr)}</span>
+                   <span class="text-sm font-extrabold text-amber-400 leading-tight">= ${total}</span>`;
+            } else {
+              btn.innerHTML = isSmallGrid
+                ? `<span class="text-xs text-gray-600">-</span>${apRef}`
+                : `<span class="text-xs text-gray-600">0</span>`;
+            }
           }
 
-          if ((parts[0] === 'apertura' || parts[0] === 'cierre') && parts[1] === 'vitrinas') {
+          if ((parts[0] === 'apertura' || parts[0] === 'cierre') && (parts[1] === 'vitrinas' || parts[1] === 'vitrinasAdic')) {
             const ph = parts[0];
             let tr = 0, tc = 0;
             VITRINAS.forEach(v => {
-              const val = getNumericValue(state[ph].vitrinas[v.id].expr);
+              const val = getNumericValue(state[ph].vitrinas[v.id].expr) + getNumericValue(state[ph].vitrinas[v.id].adic);
               if (v.type === 'relojes') tr += val;
               else tc += val;
             });
